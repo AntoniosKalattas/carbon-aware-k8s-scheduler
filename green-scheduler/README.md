@@ -116,6 +116,18 @@ Each `results/<session>/` contains:
 - `run-N/` with submitted manifests, Job/Pod/event JSON, and each Pod's log.
 - `carbon-inputs.json` when `--carbon-snapshot` was supplied.
 
+For the November 21, 2026 sessions (experiments D and E and the overhead
+control), the large Kubernetes dumps are not committed as loose files: that is
+`nodes.json` and each `run-N/` folder's `jobs.json`, `pods.json`, `events.json`,
+and `submitted.json`. They are packed, byte-identical, in
+`results-archive/D-carbon-replay-k8s-dumps.tar.gz`,
+`results-archive/E-real-replay-k8s-dumps.tar.gz`, and
+`results-archive/overhead-control-k8s-dumps.tar.gz` (25.6 MB raw, 1.2 MB packed).
+Each session's summaries, `carbon-inputs.json`, and pod logs stay in its folder.
+To restore the dumps in place, run from `green-scheduler/`:
+`for a in results-archive/*.tar.gz; do tar -xzf "$a" -C results; done`.
+The analysis only reads the summaries.
+
 Latency-mode CSVs also include modeled/observed wait, CPU workload elapsed time,
 and process CPU time. `observed_batch_seconds` includes submission, API, and
 one-second polling overhead. Pod timestamps have coarse resolution. Use the
@@ -174,6 +186,66 @@ simulated data access delay on shared hardware.
 | 4 | `20261111T133251Z-526518` | `20261111T133235Z-7368e2` |
 
 The preceding sessions at 13:29 are pilots and are excluded from these means.
+
+## Reproduce experiments D, E and the overhead control
+
+These scripts drove the November 21, 2026 runs. Each script restarts the single
+custom scheduler itself, checks before every batch that the scheduler process
+and carbon snapshot are unchanged, and exits non-zero on the first failed or
+timed-out batch. Run them from the repository root on `kind-green-six`, with all
+six workers eligible, the image preloaded, and `green-plugin/bin/green-scheduler`
+built. Intermediate files (driver TSVs, metric scrapes, scheduler logs) go to
+`green-scheduler/.work/`, which git ignores; override with `WORK_DIR`.
+
+| Script | Purpose |
+|---|---|
+| `scripts/run_replay.sh d\|e --at <T> --tag <tag>` | One replay timestamp: warm-up, then rotated rounds. `d` uses the demo trace, synthetic power, 3 rounds, and metric scrapes; `e` uses the Electricity Maps trace, documented power, and 2 rounds. |
+| `scripts/run_overhead_control.sh` | Overhead control: warm-ups plus 5 rotated rounds of baseline/energy/green, 30 Jobs per batch, metrics scraped around every batch. |
+| `scripts/scrape_metrics.py <kubeconfig> <out>` | Authenticated scrape of `https://127.0.0.1:10269/metrics`. The client cert from the kubeconfig is used from a temporary directory and deleted immediately. No credentials are written. |
+| `scripts/metrics_deltas.py` | Per-profile histogram deltas (count, mean, approximate p50/p95) from before/after scrapes. |
+| `scripts/verify_replay.py <tsv>...` | Pass/fail per batch: success, restarts, checksum, digest, snapshot time, and placement vs the snapshot's optimum. |
+| `scripts/build_replay_index.py d\|e <tsv>...` | Writes `analysis/replay-sessions.json` or `analysis/real-replay-sessions.json` for `analyze_results.py`. |
+
+```bash
+W=green-scheduler/.work
+# Experiment D (synthetic demo trace)
+for t in 0000:00 0100:01 0200:02; do
+  bash green-scheduler/scripts/run_replay.sh d --at 2026-11-11T${t#*:}:00:00Z --tag t${t%:*} || break
+done
+python3 green-scheduler/scripts/verify_replay.py $W/replay-t0{000,100,200}.tsv
+python3 green-scheduler/scripts/build_replay_index.py d $W/replay-t0{000,100,200}.tsv
+python3 green-scheduler/scripts/metrics_deltas.py \
+  --tsv $W/replay-t0000.tsv --metrics-dir $W/metrics-t0000 \
+  --tsv $W/replay-t0100.tsv --metrics-dir $W/metrics-t0100 \
+  --tsv $W/replay-t0200.tsv --metrics-dir $W/metrics-t0200 --out $W/replay-overhead.json
+
+# Experiment E (Electricity Maps 2024-10-16, documented power)
+python3 green-scheduler/carbon/make_trace.py --day 2024-10-16
+for h in 00 04 08 12 16 20; do
+  bash green-scheduler/scripts/run_replay.sh e --at 2024-10-16T$h:00:00Z --tag e$h || break
+done
+python3 green-scheduler/scripts/verify_replay.py $W/replay-e{00,04,08,12,16,20}.tsv
+python3 green-scheduler/scripts/build_replay_index.py e $W/replay-e{00,04,08,12,16,20}.tsv
+
+# Overhead control
+bash green-scheduler/scripts/run_overhead_control.sh
+python3 green-scheduler/scripts/metrics_deltas.py --tsv $W/overhead.tsv \
+  --metrics-dir $W/metrics-overhead --out $W/overhead-control.json
+(cd green-scheduler/green-plugin && go test -run '^$' -bench . -benchmem -count 5 ./internal/model/)
+
+python3 green-scheduler/scripts/analyze_results.py
+pkill -f bin/green-scheduler   # stop the custom scheduler afterwards
+```
+
+`build_replay_index.py` overwrites the committed session indexes, so point
+`--out` elsewhere when repeating a run you do not want to replace. Similarly,
+the `metrics_deltas.py` commands above write to `.work/` rather than over
+`analysis/`. A repeat run produces new session IDs. Placement is expected to
+reproduce; timings depend on the host. The original November 21 runs used
+earlier one-off copies of these scripts that kept their intermediate files
+outside the repository. Applied to those saved files, the repository scripts
+reproduce `replay-sessions.json`, `real-replay-sessions.json`, and
+`overhead-control.json`, and the same counts and means as `replay-overhead.json`.
 
 ## Local checks
 

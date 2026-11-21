@@ -39,6 +39,69 @@ The values have units gCO2e/kWh. Preferred regions also account for the existing
 40/60/80 W power assumptions. The energy-only profile continues to prefer Cyprus.
 Resource feasibility filters can change the final placement.
 
+## Recorded data: Electricity Maps 2024 (experiment E)
+
+`real/` is git-ignored, so the raw exports are not committed. Download them from
+the Electricity Maps portal to regenerate a trace. The derived
+`electricitymaps-2024-10-16.csv` is kept. Locally, `real/` holds three hourly
+Electricity Maps exports for 2024, one per zone:
+`CY` (Cyprus), `GR` (Greece), and `IT` (Italy, the national series, not
+sub-zones). The file names show the export date (2026-02-10). Each file has
+8,784 hourly rows (2024 is a leap year) with no blank values. Rows flagged
+`Data estimated` are 35 for CY, 16 for GR, and 26 for IT.
+
+`make_trace.py` converts them to the trace schema above. It uses the
+**life-cycle** column `Carbon intensity gCO₂eq/kWh (Life cycle)`; `--column direct`
+selects the direct-emissions column instead. Timestamps are taken from
+`Datetime (UTC)` and written with `Z`. Each row's `source` names Electricity Maps,
+the year, the zone, and the column.
+
+```bash
+python3 carbon/make_trace.py            # chooses a day, writes electricitymaps-2024-<MM-DD>.csv
+python3 carbon/make_trace.py --day 2024-10-16
+```
+
+The script only considers days where all 24 hours are present for all three
+zones, no hour is flagged as estimated, and the lowest-carbon region changes at
+least twice. Among those, it ranks days by how much the carbon policy's choice
+varies at 00/04/08/12/16/20 UTC under the documented power profile, preferring
+large margins over the runner-up. It chose **2024-10-16** from 252 qualifying
+days. On that day the lowest-LCA region changes 3 times (Italy and Greece
+alternate; Cyprus is never the lowest). The expected carbon-policy choice is
+Italy, Italy, Greece, Cyprus, Italy, Italy, with the smallest margin 7.3% at 08:00.
+That trace is `electricitymaps-2024-10-16.csv`.
+
+### Sources and attribution
+
+Carbon intensity data: Electricity Maps, Data Portal, hourly historical data for
+Cyprus (CY), Greece (GR), and Italy (IT), 2024, life-cycle carbon intensity,
+downloaded as the 2026-02-10 snapshot exports in `real/`.
+https://www.electricitymaps.com/data-portal (methodology:
+https://www.electricitymaps.com/data/methodology).
+
+**Verify before submission:** the data portal page returned HTTP 403 to automated
+fetching, so its own "how to cite" text and license terms could not be read for
+this README. Secondary sources state that Electricity Maps historical data is
+published under the **Open Database License (ODbL)**
+(https://opendatacommons.org/licenses/odbl/summary/), which requires
+attribution and share-alike for derived databases. These sources are a BibTeX
+entry with `copyright={Open Database License (ODbL)}` at
+https://www.earth.org.uk/db.bibliography/single/EMdata.bib, and the Green Web
+Foundation's CO2.js data page,
+https://developers.thegreenwebfoundation.org/co2js/data/electricity-maps/.
+Copy the exact citation and license wording from the portal or the download
+before redistributing `real/` or the derived trace. The BibTeX form used by the
+secondary source is:
+
+```bibtex
+@dataset{EMdata,
+  author    = {{Electricity Maps}},
+  title     = {Electricity Maps Data Portal: Granular historical electricity data},
+  url       = {https://www.electricitymaps.com/data-portal/},
+  copyright = {Open Database License (ODbL)}
+}
+```
+
 ## Selection and fallback
 
 For each region, select the latest reading at or before `--at`. Future readings
@@ -87,8 +150,14 @@ python3 scripts/run_baseline.py --context kind-green-six \
 
 With sufficient available CPU, expect three Jobs on each Cyprus worker at 01:00.
 Repeat at 00:00 and 02:00 by restarting the scheduler with that `--at` value.
-The expected preferred regions are Italy and Greece, respectively. These are
-new replay experiments to validate on the cluster.
+The expected preferred regions are Italy and Greece, respectively.
+
+These three replay conditions ran on the cluster on November 21, 2026, using
+`--cpu 1` instead of `--cpu 3` so capacity did not limit placement. In all 9
+carbon-policy batches, all Jobs landed in the expected region: Italy at 00:00,
+Cyprus at 01:00, Greece at 02:00. The energy policy placed every Job in Cyprus.
+Default placed two Jobs per region. The `--cpu 3` variant above has not been run
+with the trace. See [the replay results](../analysis/replay-results.md).
 
 For policy comparisons, run the same trace timestamp and workload through
 `default-scheduler`, `energy-scheduler`, and `green-scheduler`. Alternate order

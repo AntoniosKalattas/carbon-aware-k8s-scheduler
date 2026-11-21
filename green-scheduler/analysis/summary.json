@@ -1,0 +1,1383 @@
+{
+  "model": {
+    "watts": {
+      "cyprus": 40,
+      "greece": 60,
+      "italy": 80
+    },
+    "carbon": {
+      "cyprus": 700,
+      "greece": 350,
+      "italy": 100
+    },
+    "predicted_seconds": 10.5
+  },
+  "baseline": {
+    "default-scheduler": {
+      "sessions": 1,
+      "batches": 5,
+      "jobs": 30,
+      "succeeded": 30,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 10,
+        "greece": 10,
+        "italy": 10
+      },
+      "batch_mean": 14.547267016799742,
+      "batch_min": 14.059095124999658,
+      "batch_max": 15.266205666000133,
+      "batch_sd": 0.5678538438187002,
+      "throughput": 0.4130682665083721,
+      "energy_wh_per_job": 0.175,
+      "emissions_g_per_job": 0.05541666666666667,
+      "creation_to_scheduled_max": 0.0
+    },
+    "energy-scheduler": {
+      "sessions": 1,
+      "batches": 5,
+      "jobs": 30,
+      "succeeded": 30,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 30,
+        "greece": 0,
+        "italy": 0
+      },
+      "batch_mean": 14.854416708400095,
+      "batch_min": 14.302534458000082,
+      "batch_max": 15.654565083000307,
+      "batch_sd": 0.5921985218512377,
+      "throughput": 0.4045529237737864,
+      "energy_wh_per_job": 0.11666666666666667,
+      "emissions_g_per_job": 0.08166666666666668,
+      "creation_to_scheduled_max": 0.0
+    },
+    "green-scheduler": {
+      "sessions": 1,
+      "batches": 5,
+      "jobs": 30,
+      "succeeded": 30,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 0,
+        "greece": 0,
+        "italy": 30
+      },
+      "batch_mean": 14.365830258200003,
+      "batch_min": 14.079229625000153,
+      "batch_max": 15.26986129099987,
+      "batch_sd": 0.4541466383471467,
+      "throughput": 0.4180570537460153,
+      "energy_wh_per_job": 0.23333333333333334,
+      "emissions_g_per_job": 0.023333333333333334,
+      "creation_to_scheduled_max": 0.0
+    }
+  },
+  "baseline_default_first_run": {
+    "sessions": 1,
+    "batches": 5,
+    "jobs": 30,
+    "succeeded": 30,
+    "restarts": 0,
+    "placement": {
+      "cyprus": 10,
+      "greece": 10,
+      "italy": 10
+    },
+    "batch_mean": 14.693890866599759,
+    "batch_min": 14.277665415999763,
+    "batch_max": 15.386337124999955,
+    "batch_sd": 0.4928632914297228,
+    "throughput": 0.4087860656702965,
+    "energy_wh_per_job": 0.175,
+    "emissions_g_per_job": 0.05541666666666667,
+    "creation_to_scheduled_max": 0.0
+  },
+  "latency": {
+    "cyprus|default-scheduler": {
+      "sessions": 3,
+      "batches": 3,
+      "jobs": 18,
+      "succeeded": 18,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 6,
+        "greece": 6,
+        "italy": 6
+      },
+      "batch_mean": 16.941293055332306,
+      "batch_min": 16.452862791997177,
+      "batch_max": 17.84238883299986,
+      "batch_sd": 0.6379212462864997,
+      "throughput": 0.35465418802727583,
+      "energy_wh_per_job": 0.17499999999999996,
+      "emissions_g_per_job": 0.05541666666666667,
+      "creation_to_scheduled_max": 0.0,
+      "wait_mean": 0.7005626830000059,
+      "cpu_mean": 12.156491107499996
+    },
+    "cyprus|energy-scheduler": {
+      "sessions": 3,
+      "batches": 3,
+      "jobs": 18,
+      "succeeded": 18,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 18,
+        "greece": 0,
+        "italy": 0
+      },
+      "batch_mean": 16.462796361000073,
+      "batch_min": 16.25694562499848,
+      "batch_max": 16.5900493750014,
+      "batch_sd": 0.14690751851471148,
+      "throughput": 0.3644873251935551,
+      "energy_wh_per_job": 0.11666666666666667,
+      "emissions_g_per_job": 0.08166666666666667,
+      "creation_to_scheduled_max": 0.0,
+      "wait_mean": 0.10122822244445236,
+      "cpu_mean": 11.94213647094445
+    },
+    "cyprus|green-scheduler": {
+      "sessions": 3,
+      "batches": 3,
+      "jobs": 18,
+      "succeeded": 18,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 0,
+        "greece": 0,
+        "italy": 18
+      },
+      "batch_mean": 16.38567155533383,
+      "batch_min": 16.314923249999993,
+      "batch_max": 16.518162666001444,
+      "batch_sd": 0.09375747281156313,
+      "throughput": 0.3661855202028374,
+      "energy_wh_per_job": 0.23333333333333334,
+      "emissions_g_per_job": 0.023333333333333334,
+      "creation_to_scheduled_max": 1.0,
+      "wait_mean": 1.0010623798888882,
+      "cpu_mean": 12.028510016888882
+    },
+    "italy|default-scheduler": {
+      "sessions": 3,
+      "batches": 3,
+      "jobs": 18,
+      "succeeded": 18,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 6,
+        "greece": 6,
+        "italy": 6
+      },
+      "batch_mean": 17.1872586390006,
+      "batch_min": 16.22143620800125,
+      "batch_max": 17.79103629200108,
+      "batch_sd": 0.6900330532567527,
+      "throughput": 0.34967444353168337,
+      "energy_wh_per_job": 0.17499999999999996,
+      "emissions_g_per_job": 0.05541666666666667,
+      "creation_to_scheduled_max": 1.0,
+      "wait_mean": 0.700592636722228,
+      "cpu_mean": 12.061400901444447
+    },
+    "italy|energy-scheduler": {
+      "sessions": 3,
+      "batches": 3,
+      "jobs": 18,
+      "succeeded": 18,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 18,
+        "greece": 0,
+        "italy": 0
+      },
+      "batch_mean": 16.856635306001408,
+      "batch_min": 16.274464709000313,
+      "batch_max": 17.94078208400242,
+      "batch_sd": 0.7673063114023962,
+      "throughput": 0.3566590783927515,
+      "energy_wh_per_job": 0.11666666666666667,
+      "emissions_g_per_job": 0.08166666666666667,
+      "creation_to_scheduled_max": 0.0,
+      "wait_mean": 1.0012025353333311,
+      "cpu_mean": 12.084067148944436
+    },
+    "italy|green-scheduler": {
+      "sessions": 3,
+      "batches": 3,
+      "jobs": 18,
+      "succeeded": 18,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 0,
+        "greece": 0,
+        "italy": 18
+      },
+      "batch_mean": 16.351209833665052,
+      "batch_min": 15.21619120899777,
+      "batch_max": 17.102721625000413,
+      "batch_sd": 0.8165200022187595,
+      "throughput": 0.3678914216810019,
+      "energy_wh_per_job": 0.23333333333333334,
+      "emissions_g_per_job": 0.023333333333333334,
+      "creation_to_scheduled_max": 0.0,
+      "wait_mean": 0.100363261555559,
+      "cpu_mean": 12.244937765055559
+    }
+  },
+  "capacity": {
+    "1": {
+      "sessions": 4,
+      "batches": 4,
+      "jobs": 24,
+      "succeeded": 24,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 0,
+        "greece": 12,
+        "italy": 12
+      },
+      "batch_mean": 15.18851422924945,
+      "batch_min": 15.180879416999232,
+      "batch_max": 15.197890082999947,
+      "batch_sd": 0.0070418176849669535,
+      "throughput": 0.39503543263271634,
+      "energy_wh_per_job": 0.20416666666666664,
+      "emissions_g_per_job": 0.04229166666666667,
+      "creation_to_scheduled_max": 0.0,
+      "wait_mean": 0.5502865260833308,
+      "cpu_mean": 10.403107982250011
+    },
+    "2": {
+      "sessions": 4,
+      "batches": 4,
+      "jobs": 24,
+      "succeeded": 24,
+      "restarts": 0,
+      "placement": {
+        "cyprus": 0,
+        "greece": 0,
+        "italy": 24
+      },
+      "batch_mean": 14.674010447998626,
+      "batch_min": 14.130233166997641,
+      "batch_max": 15.220380665999983,
+      "batch_sd": 0.53865189741948,
+      "throughput": 0.40943787645096585,
+      "energy_wh_per_job": 0.2333333333333333,
+      "emissions_g_per_job": 0.023333333333333334,
+      "creation_to_scheduled_max": 1.0,
+      "wait_mean": 0.1003729774583159,
+      "cpu_mean": 10.420183353874904
+    }
+  },
+  "capacity_two_worker_nodes": {
+    "green-six-worker6": 12,
+    "green-six-worker3": 12
+  },
+  "replay": {
+    "2026-11-11T00:00:00Z": {
+      "expected_carbon_region": "italy",
+      "warmup": {
+        "policy": "green-scheduler",
+        "session": "20261121T104059Z-f45e8a",
+        "note": "discarded from statistics"
+      },
+      "policies": {
+        "default-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 6,
+            "greece": 6,
+            "italy": 6
+          },
+          "batch_mean": 50.62659544933255,
+          "batch_min": 44.95740028599903,
+          "batch_max": 61.075918675998764,
+          "batch_sd": 7.397696803671869,
+          "throughput": 0.12085655128030716,
+          "energy_wh_per_job": 0.17499999999999996,
+          "emissions_g_per_job": 0.05541666666666667,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 0.700919307722207,
+          "cpu_mean": 44.12077072772224,
+          "carbon_inputs": {
+            "cyprus": 700.0,
+            "greece": 350.0,
+            "italy": 100.0
+          },
+          "session_ids": [
+            "20261121T104159Z-61c431",
+            "20261121T104658Z-a9de31",
+            "20261121T104837Z-2b1680"
+          ],
+          "nodes": {
+            "green-six-worker": 3,
+            "green-six-worker2": 3,
+            "green-six-worker3": 3,
+            "green-six-worker4": 3,
+            "green-six-worker5": 3,
+            "green-six-worker6": 3
+          }
+        },
+        "energy-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 18,
+            "greece": 0,
+            "italy": 0
+          },
+          "batch_mean": 53.0397028970001,
+          "batch_min": 47.04165522999938,
+          "batch_max": 61.60911616900012,
+          "batch_sd": 6.218878267461538,
+          "throughput": 0.11460704613196736,
+          "energy_wh_per_job": 0.11666666666666667,
+          "emissions_g_per_job": 0.08166666666666667,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 1.0008395358333297,
+          "cpu_mean": 46.152665863444454,
+          "carbon_inputs": {
+            "cyprus": 700.0,
+            "greece": 350.0,
+            "italy": 100.0
+          },
+          "session_ids": [
+            "20261121T104303Z-4ee867",
+            "20261121T104450Z-1cb979",
+            "20261121T104926Z-577c1f"
+          ],
+          "nodes": {
+            "green-six-worker": 6,
+            "green-six-worker4": 12
+          }
+        },
+        "green-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 0,
+            "greece": 0,
+            "italy": 18
+          },
+          "batch_mean": 52.37795899066683,
+          "batch_min": 48.51164151199919,
+          "batch_max": 59.16440144900116,
+          "batch_sd": 4.814261521182216,
+          "throughput": 0.11546981613969766,
+          "energy_wh_per_job": 0.23333333333333334,
+          "emissions_g_per_job": 0.023333333333333334,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 0.10169572500001323,
+          "cpu_mean": 46.32862104105557,
+          "carbon_inputs": {
+            "cyprus": 700.0,
+            "greece": 350.0,
+            "italy": 100.0
+          },
+          "session_ids": [
+            "20261121T104356Z-a5c420",
+            "20261121T104555Z-d3c93e",
+            "20261121T104746Z-30a36a"
+          ],
+          "nodes": {
+            "green-six-worker3": 18
+          }
+        }
+      }
+    },
+    "2026-11-11T01:00:00Z": {
+      "expected_carbon_region": "cyprus",
+      "warmup": {
+        "policy": "green-scheduler",
+        "session": "20261121T105039Z-b823a8",
+        "note": "discarded from statistics"
+      },
+      "policies": {
+        "default-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 6,
+            "greece": 6,
+            "italy": 6
+          },
+          "batch_mean": 52.16444601333327,
+          "batch_min": 48.4573155170001,
+          "batch_max": 55.40637335899919,
+          "batch_sd": 2.8559483773818837,
+          "throughput": 0.11537176154552037,
+          "energy_wh_per_job": 0.17499999999999996,
+          "emissions_g_per_job": 0.07194444444444444,
+          "creation_to_scheduled_max": 1.0,
+          "wait_mean": 0.7007849181111396,
+          "cpu_mean": 45.516067389,
+          "carbon_inputs": {
+            "cyprus": 50.0,
+            "greece": 400.0,
+            "italy": 600.0
+          },
+          "session_ids": [
+            "20261121T105132Z-e64caf",
+            "20261121T105605Z-303175",
+            "20261121T105753Z-857ce4"
+          ],
+          "nodes": {
+            "green-six-worker": 3,
+            "green-six-worker2": 3,
+            "green-six-worker3": 3,
+            "green-six-worker4": 3,
+            "green-six-worker5": 3,
+            "green-six-worker6": 3
+          }
+        },
+        "energy-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 18,
+            "greece": 0,
+            "italy": 0
+          },
+          "batch_mean": 51.62325740233306,
+          "batch_min": 49.89238564400148,
+          "batch_max": 52.573690002998774,
+          "batch_sd": 1.2258771622823486,
+          "throughput": 0.11629336557983402,
+          "energy_wh_per_job": 0.11666666666666667,
+          "emissions_g_per_job": 0.005833333333333334,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 1.0007727240555622,
+          "cpu_mean": 44.42907511744444,
+          "carbon_inputs": {
+            "cyprus": 50.0,
+            "greece": 400.0,
+            "italy": 600.0
+          },
+          "session_ids": [
+            "20261121T105228Z-7f1f33",
+            "20261121T105416Z-e1b3c8",
+            "20261121T105844Z-3d9a51"
+          ],
+          "nodes": {
+            "green-six-worker": 14,
+            "green-six-worker4": 4
+          }
+        },
+        "green-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 18,
+            "greece": 0,
+            "italy": 0
+          },
+          "batch_mean": 49.14903023266621,
+          "batch_min": 46.89637428599963,
+          "batch_max": 50.767614473999856,
+          "batch_sd": 1.642794437115183,
+          "throughput": 0.12221668821323375,
+          "energy_wh_per_job": 0.11666666666666667,
+          "emissions_g_per_job": 0.005833333333333334,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 1.001209642000011,
+          "cpu_mean": 42.55362382688889,
+          "carbon_inputs": {
+            "cyprus": 50.0,
+            "greece": 400.0,
+            "italy": 600.0
+          },
+          "session_ids": [
+            "20261121T105324Z-9adf92",
+            "20261121T105511Z-f98cc2",
+            "20261121T105703Z-2bc826"
+          ],
+          "nodes": {
+            "green-six-worker": 12,
+            "green-six-worker4": 6
+          }
+        }
+      }
+    },
+    "2026-11-11T02:00:00Z": {
+      "expected_carbon_region": "greece",
+      "warmup": {
+        "policy": "green-scheduler",
+        "session": "20261121T105949Z-148be0",
+        "note": "discarded from statistics"
+      },
+      "policies": {
+        "default-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 6,
+            "greece": 6,
+            "italy": 6
+          },
+          "batch_mean": 48.193340202666754,
+          "batch_min": 44.42971105799916,
+          "batch_max": 55.704554457000995,
+          "batch_sd": 5.311234572968898,
+          "throughput": 0.1259173024759439,
+          "energy_wh_per_job": 0.17499999999999996,
+          "emissions_g_per_job": 0.08847222222222223,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 0.7006541099444045,
+          "cpu_mean": 42.19907686738889,
+          "carbon_inputs": {
+            "cyprus": 600.0,
+            "greece": 50.0,
+            "italy": 800.0
+          },
+          "session_ids": [
+            "20261121T110043Z-63ba30",
+            "20261121T110500Z-48e5b2",
+            "20261121T110646Z-565d69"
+          ],
+          "nodes": {
+            "green-six-worker": 3,
+            "green-six-worker2": 3,
+            "green-six-worker3": 3,
+            "green-six-worker4": 3,
+            "green-six-worker5": 3,
+            "green-six-worker6": 3
+          }
+        },
+        "energy-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 18,
+            "greece": 0,
+            "italy": 0
+          },
+          "batch_mean": 46.61284002666738,
+          "batch_min": 44.43807965400083,
+          "batch_max": 48.042914900999676,
+          "batch_sd": 1.5630369281355871,
+          "throughput": 0.1288678289706292,
+          "energy_wh_per_job": 0.11666666666666667,
+          "emissions_g_per_job": 0.06999999999999999,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 1.0009175021666326,
+          "cpu_mean": 40.86518031288891,
+          "carbon_inputs": {
+            "cyprus": 600.0,
+            "greece": 50.0,
+            "italy": 800.0
+          },
+          "session_ids": [
+            "20261121T110130Z-7c904e",
+            "20261121T110316Z-b1c795",
+            "20261121T110734Z-7c65d4"
+          ],
+          "nodes": {
+            "green-six-worker": 17,
+            "green-six-worker4": 1
+          }
+        },
+        "green-scheduler": {
+          "sessions": 3,
+          "batches": 3,
+          "jobs": 18,
+          "succeeded": 18,
+          "restarts": 0,
+          "placement": {
+            "cyprus": 0,
+            "greece": 18,
+            "italy": 0
+          },
+          "batch_mean": 49.17634342199987,
+          "batch_min": 44.67363114299951,
+          "batch_max": 52.64649749599994,
+          "batch_sd": 3.335793939053255,
+          "throughput": 0.12259194484071513,
+          "energy_wh_per_job": 0.175,
+          "emissions_g_per_job": 0.008749999999999999,
+          "creation_to_scheduled_max": 0.0,
+          "wait_mean": 1.0007996538888493,
+          "cpu_mean": 42.87176666261112,
+          "carbon_inputs": {
+            "cyprus": 600.0,
+            "greece": 50.0,
+            "italy": 800.0
+          },
+          "session_ids": [
+            "20261121T110220Z-d392be",
+            "20261121T110407Z-8723fb",
+            "20261121T110559Z-d35032"
+          ],
+          "nodes": {
+            "green-six-worker2": 14,
+            "green-six-worker5": 4
+          }
+        }
+      }
+    }
+  },
+  "real_replay": {
+    "trace": "green-scheduler/carbon/electricitymaps-2024-10-16.csv",
+    "day": "2024-10-16",
+    "conditions": {
+      "2024-10-16T00:00:00Z": {
+        "expected_carbon_region": "italy",
+        "warmup": {
+          "policy": "green-scheduler",
+          "session": "20261121T121026Z-058c6b",
+          "note": "discarded from statistics"
+        },
+        "policies": {
+          "default-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 4,
+              "greece": 4,
+              "italy": 4
+            },
+            "batch_mean": 48.92429722899942,
+            "batch_min": 48.677383165999345,
+            "batch_max": 49.1712112919995,
+            "batch_sd": 0.24691406300007657,
+            "throughput": 0.12264157419704005,
+            "energy_wh_per_job": 0.17500000000000002,
+            "emissions_g_per_job": 0.005056846009444444,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.700979237750289,
+            "cpu_mean": 42.79840830866684,
+            "carbon_inputs": {
+              "cyprus": 1080.99,
+              "greece": 261.06,
+              "italy": 258.01
+            },
+            "session_ids": [
+              "20261121T121135Z-5be719",
+              "20261121T121526Z-4dc8dc"
+            ],
+            "nodes": {
+              "green-six-worker": 2,
+              "green-six-worker2": 2,
+              "green-six-worker3": 2,
+              "green-six-worker4": 2,
+              "green-six-worker5": 2,
+              "green-six-worker6": 2
+            }
+          },
+          "energy-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 43.86556088850011,
+            "batch_min": 41.991467429001204,
+            "batch_max": 45.73965434799902,
+            "batch_sd": 1.8740934594989085,
+            "throughput": 0.13703168788800565,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.004840312889999999,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 1.000766325666594,
+            "cpu_mean": 37.83919872950014,
+            "carbon_inputs": {
+              "cyprus": 1080.99,
+              "greece": 261.06,
+              "italy": 258.01
+            },
+            "session_ids": [
+              "20261121T121225Z-3d795f",
+              "20261121T121357Z-67a565"
+            ],
+            "nodes": {
+              "green-six-worker": 11,
+              "green-six-worker4": 1
+            }
+          },
+          "green-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 0,
+              "greece": 0,
+              "italy": 12
+            },
+            "batch_mean": 42.76162508699963,
+            "batch_min": 42.267989272000705,
+            "batch_max": 43.255260901998554,
+            "batch_sd": 0.4936358149989246,
+            "throughput": 0.14033142247910257,
+            "energy_wh_per_job": 0.2333333333333333,
+            "emissions_g_per_job": 0.002842904685833333,
+            "creation_to_scheduled_max": 1.0,
+            "wait_mean": 0.10093309875007132,
+            "cpu_mean": 37.3773935373334,
+            "carbon_inputs": {
+              "cyprus": 1080.99,
+              "greece": 261.06,
+              "italy": 258.01
+            },
+            "session_ids": [
+              "20261121T121313Z-7b784a",
+              "20261121T121441Z-bdcb49"
+            ],
+            "nodes": {
+              "green-six-worker6": 12
+            }
+          }
+        }
+      },
+      "2024-10-16T04:00:00Z": {
+        "expected_carbon_region": "italy",
+        "warmup": {
+          "policy": "green-scheduler",
+          "session": "20261121T121619Z-d6e8d2",
+          "note": "discarded from statistics"
+        },
+        "policies": {
+          "default-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 4,
+              "greece": 4,
+              "italy": 4
+            },
+            "batch_mean": 45.638838306500475,
+            "batch_min": 44.595389788999455,
+            "batch_max": 46.682286824001494,
+            "batch_sd": 1.0434485175010195,
+            "throughput": 0.13153573163353105,
+            "energy_wh_per_job": 0.17500000000000002,
+            "emissions_g_per_job": 0.005179593055,
+            "creation_to_scheduled_max": 1.0,
+            "wait_mean": 0.7008245442501296,
+            "cpu_mean": 39.1997048515002,
+            "carbon_inputs": {
+              "cyprus": 1052.94,
+              "greece": 262.02,
+              "italy": 300.33
+            },
+            "session_ids": [
+              "20261121T121759Z-6d78bf",
+              "20261121T121936Z-bdb762"
+            ],
+            "nodes": {
+              "green-six-worker": 2,
+              "green-six-worker2": 2,
+              "green-six-worker3": 2,
+              "green-six-worker4": 2,
+              "green-six-worker5": 2,
+              "green-six-worker6": 2
+            }
+          },
+          "energy-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 47.28596507850125,
+            "batch_min": 45.96280468000259,
+            "batch_max": 48.60912547699991,
+            "batch_sd": 1.3231603984986577,
+            "throughput": 0.12698697504626008,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.00471471434,
+            "creation_to_scheduled_max": 1.0,
+            "wait_mean": 1.0007256455830884,
+            "cpu_mean": 41.420148745999995,
+            "carbon_inputs": {
+              "cyprus": 1052.94,
+              "greece": 262.02,
+              "italy": 300.33
+            },
+            "session_ids": [
+              "20261121T121846Z-f6b118",
+              "20261121T122025Z-3a4ffc"
+            ],
+            "nodes": {
+              "green-six-worker": 9,
+              "green-six-worker4": 3
+            }
+          },
+          "green-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 0,
+              "greece": 0,
+              "italy": 12
+            },
+            "batch_mean": 47.69022247650173,
+            "batch_min": 46.433892858000036,
+            "batch_max": 48.946552095003426,
+            "batch_sd": 1.2563296185016952,
+            "throughput": 0.12589932432071885,
+            "energy_wh_per_job": 0.2333333333333333,
+            "emissions_g_per_job": 0.0033092111325,
+            "creation_to_scheduled_max": 1.0,
+            "wait_mean": 0.10064802850001797,
+            "cpu_mean": 41.58214242883347,
+            "carbon_inputs": {
+              "cyprus": 1052.94,
+              "greece": 262.02,
+              "italy": 300.33
+            },
+            "session_ids": [
+              "20261121T121708Z-84ec7a",
+              "20261121T122113Z-2d8420"
+            ],
+            "nodes": {
+              "green-six-worker6": 12
+            }
+          }
+        }
+      },
+      "2024-10-16T08:00:00Z": {
+        "expected_carbon_region": "greece",
+        "warmup": {
+          "policy": "green-scheduler",
+          "session": "20261121T122203Z-3ca1c3",
+          "note": "discarded from statistics"
+        },
+        "policies": {
+          "default-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 4,
+              "greece": 4,
+              "italy": 4
+            },
+            "batch_mean": 44.567860166500395,
+            "batch_min": 43.23952380999981,
+            "batch_max": 45.89619652300098,
+            "batch_sd": 1.3283363565005857,
+            "throughput": 0.1347458611367604,
+            "energy_wh_per_job": 0.17500000000000002,
+            "emissions_g_per_job": 0.0028024139315277774,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.7007388886668195,
+            "cpu_mean": 38.342437607416514,
+            "carbon_inputs": {
+              "cyprus": 589.21,
+              "greece": 85.71,
+              "italy": 300.47
+            },
+            "session_ids": [
+              "20261121T122251Z-b01209",
+              "20261121T122644Z-fbe474"
+            ],
+            "nodes": {
+              "green-six-worker": 2,
+              "green-six-worker2": 2,
+              "green-six-worker3": 2,
+              "green-six-worker4": 2,
+              "green-six-worker5": 2,
+              "green-six-worker6": 2
+            }
+          },
+          "energy-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 45.14616261300216,
+            "batch_min": 44.34605945600197,
+            "batch_max": 45.946265770002356,
+            "batch_sd": 0.8001031570001942,
+            "throughput": 0.13294341685125177,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.0026382859766666666,
+            "creation_to_scheduled_max": 1.0,
+            "wait_mean": 1.0006913271667297,
+            "cpu_mean": 38.82646790475004,
+            "carbon_inputs": {
+              "cyprus": 589.21,
+              "greece": 85.71,
+              "italy": 300.47
+            },
+            "session_ids": [
+              "20261121T122336Z-b9cb49",
+              "20261121T122510Z-562ce5"
+            ],
+            "nodes": {
+              "green-six-worker": 12
+            }
+          },
+          "green-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 0,
+              "greece": 12,
+              "italy": 0
+            },
+            "batch_mean": 45.24613042049896,
+            "batch_min": 44.5051679850003,
+            "batch_max": 45.987092855997616,
+            "batch_sd": 0.740962435498659,
+            "throughput": 0.13264359774837403,
+            "energy_wh_per_job": 0.17499999999999996,
+            "emissions_g_per_job": 0.0024582020837499996,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 1.0008197173332671,
+            "cpu_mean": 38.477569228166736,
+            "carbon_inputs": {
+              "cyprus": 589.21,
+              "greece": 85.71,
+              "italy": 300.47
+            },
+            "session_ids": [
+              "20261121T122424Z-2391ad",
+              "20261121T122556Z-0fbd6c"
+            ],
+            "nodes": {
+              "green-six-worker5": 12
+            }
+          }
+        }
+      },
+      "2024-10-16T12:00:00Z": {
+        "expected_carbon_region": "cyprus",
+        "warmup": {
+          "policy": "green-scheduler",
+          "session": "20261121T122736Z-e10f30",
+          "note": "discarded from statistics"
+        },
+        "policies": {
+          "default-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 4,
+              "greece": 4,
+              "italy": 4
+            },
+            "batch_mean": 43.714391790499576,
+            "batch_min": 43.124956440999085,
+            "batch_max": 44.30382714000007,
+            "batch_sd": 0.5894353495004907,
+            "throughput": 0.13727952802061308,
+            "energy_wh_per_job": 0.17500000000000002,
+            "emissions_g_per_job": 0.0031263170059722214,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.7009231872501308,
+            "cpu_mean": 37.22055394308328,
+            "carbon_inputs": {
+              "cyprus": 647.8,
+              "greece": 112.71,
+              "italy": 294.57
+            },
+            "session_ids": [
+              "20261121T122909Z-d9097c",
+              "20261121T123041Z-117574"
+            ],
+            "nodes": {
+              "green-six-worker": 2,
+              "green-six-worker2": 2,
+              "green-six-worker3": 2,
+              "green-six-worker4": 2,
+              "green-six-worker5": 2,
+              "green-six-worker6": 2
+            }
+          },
+          "energy-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 44.0464865210015,
+            "batch_min": 43.49778060400058,
+            "batch_max": 44.595192438002414,
+            "batch_sd": 0.5487059170009161,
+            "throughput": 0.13624086149697845,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.002900632466666666,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 1.0008669692501069,
+            "cpu_mean": 37.61731257850018,
+            "carbon_inputs": {
+              "cyprus": 647.8,
+              "greece": 112.71,
+              "italy": 294.57
+            },
+            "session_ids": [
+              "20261121T122955Z-0a5ff6",
+              "20261121T123126Z-e44ce2"
+            ],
+            "nodes": {
+              "green-six-worker": 3,
+              "green-six-worker4": 9
+            }
+          },
+          "green-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 44.80081523750232,
+            "batch_min": 43.403891909001686,
+            "batch_max": 46.197738566002954,
+            "batch_sd": 1.396923328500634,
+            "throughput": 0.13405646934731053,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.002900632466666666,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 1.021136734750068,
+            "cpu_mean": 38.33265931208333,
+            "carbon_inputs": {
+              "cyprus": 647.8,
+              "greece": 112.71,
+              "italy": 294.57
+            },
+            "session_ids": [
+              "20261121T122823Z-ebad1f",
+              "20261121T123213Z-ee94fd"
+            ],
+            "nodes": {
+              "green-six-worker": 1,
+              "green-six-worker4": 11
+            }
+          }
+        }
+      },
+      "2024-10-16T16:00:00Z": {
+        "expected_carbon_region": "italy",
+        "warmup": {
+          "policy": "green-scheduler",
+          "session": "20261121T123303Z-f32128",
+          "note": "discarded from statistics"
+        },
+        "policies": {
+          "default-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 4,
+              "greece": 4,
+              "italy": 4
+            },
+            "batch_mean": 43.11767187950136,
+            "batch_min": 42.99964011799966,
+            "batch_max": 43.235703641003056,
+            "batch_sd": 0.11803176150169747,
+            "throughput": 0.13915512364302723,
+            "energy_wh_per_job": 0.17500000000000002,
+            "emissions_g_per_job": 0.005639481860833333,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.7006829898332398,
+            "cpu_mean": 36.936418858999865,
+            "carbon_inputs": {
+              "cyprus": 1077.44,
+              "greece": 296.48,
+              "italy": 325.89
+            },
+            "session_ids": [
+              "20261121T123349Z-1bd860",
+              "20261121T123733Z-dccfd0"
+            ],
+            "nodes": {
+              "green-six-worker": 2,
+              "green-six-worker2": 2,
+              "green-six-worker3": 2,
+              "green-six-worker4": 2,
+              "green-six-worker5": 2,
+              "green-six-worker6": 2
+            }
+          },
+          "energy-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 43.06459761400038,
+            "batch_min": 43.04702962100055,
+            "batch_max": 43.082165607000206,
+            "batch_sd": 0.017567992999829585,
+            "throughput": 0.13932560225675822,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.004824417173333333,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 1.0006905824166854,
+            "cpu_mean": 36.857108361333225,
+            "carbon_inputs": {
+              "cyprus": 1077.44,
+              "greece": 296.48,
+              "italy": 325.89
+            },
+            "session_ids": [
+              "20261121T123434Z-3e5213",
+              "20261121T123604Z-fef695"
+            ],
+            "nodes": {
+              "green-six-worker": 10,
+              "green-six-worker4": 2
+            }
+          },
+          "green-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 0,
+              "greece": 0,
+              "italy": 12
+            },
+            "batch_mean": 42.409754426998916,
+            "batch_min": 41.837481844999274,
+            "batch_max": 42.98202700899856,
+            "batch_sd": 0.5722725819996413,
+            "throughput": 0.14150265170196819,
+            "energy_wh_per_job": 0.2333333333333333,
+            "emissions_g_per_job": 0.0035908461224999997,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.1007727255834349,
+            "cpu_mean": 36.82257724066661,
+            "carbon_inputs": {
+              "cyprus": 1077.44,
+              "greece": 296.48,
+              "italy": 325.89
+            },
+            "session_ids": [
+              "20261121T123519Z-bcefb2",
+              "20261121T123649Z-ec3798"
+            ],
+            "nodes": {
+              "green-six-worker6": 12
+            }
+          }
+        }
+      },
+      "2024-10-16T20:00:00Z": {
+        "expected_carbon_region": "italy",
+        "warmup": {
+          "policy": "green-scheduler",
+          "session": "20261121T123819Z-60cc31",
+          "note": "discarded from statistics"
+        },
+        "policies": {
+          "default-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 4,
+              "greece": 4,
+              "italy": 4
+            },
+            "batch_mean": 43.35093008650074,
+            "batch_min": 43.32158865200108,
+            "batch_max": 43.380271521000395,
+            "batch_sd": 0.029341434499656316,
+            "throughput": 0.13840539837701848,
+            "energy_wh_per_job": 0.17500000000000002,
+            "emissions_g_per_job": 0.0052214220702777765,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.7008745142500933,
+            "cpu_mean": 37.64577499475005,
+            "carbon_inputs": {
+              "cyprus": 986.3,
+              "greece": 285.14,
+              "italy": 278.62
+            },
+            "session_ids": [
+              "20261121T123951Z-c77f7f",
+              "20261121T124123Z-68145f"
+            ],
+            "nodes": {
+              "green-six-worker": 2,
+              "green-six-worker2": 2,
+              "green-six-worker3": 2,
+              "green-six-worker4": 2,
+              "green-six-worker5": 2,
+              "green-six-worker6": 2
+            }
+          },
+          "energy-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 12,
+              "greece": 0,
+              "italy": 0
+            },
+            "batch_mean": 46.30153468049866,
+            "batch_min": 44.61003356599758,
+            "batch_max": 47.99303579499974,
+            "batch_sd": 1.6915011145010794,
+            "throughput": 0.12975851431924168,
+            "energy_wh_per_job": 0.11666666666666665,
+            "emissions_g_per_job": 0.004416322633333332,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 1.0008288509998995,
+            "cpu_mean": 39.98609288700019,
+            "carbon_inputs": {
+              "cyprus": 986.3,
+              "greece": 285.14,
+              "italy": 278.62
+            },
+            "session_ids": [
+              "20261121T124036Z-5fe0ac",
+              "20261121T124208Z-c1eae0"
+            ],
+            "nodes": {
+              "green-six-worker": 11,
+              "green-six-worker4": 1
+            }
+          },
+          "green-scheduler": {
+            "sessions": 2,
+            "batches": 2,
+            "jobs": 12,
+            "succeeded": 12,
+            "restarts": 0,
+            "placement": {
+              "cyprus": 0,
+              "greece": 0,
+              "italy": 12
+            },
+            "batch_mean": 42.59027054000035,
+            "batch_min": 42.0343956680008,
+            "batch_max": 43.146145411999896,
+            "batch_sd": 0.5558748719995492,
+            "throughput": 0.140901247567137,
+            "energy_wh_per_job": 0.2333333333333333,
+            "emissions_g_per_job": 0.003069997688333333,
+            "creation_to_scheduled_max": 0.0,
+            "wait_mean": 0.10132925116651374,
+            "cpu_mean": 36.98004133475032,
+            "carbon_inputs": {
+              "cyprus": 986.3,
+              "greece": 285.14,
+              "italy": 278.62
+            },
+            "session_ids": [
+              "20261121T123906Z-a88a44",
+              "20261121T124258Z-834a1b"
+            ],
+            "nodes": {
+              "green-six-worker3": 8,
+              "green-six-worker6": 4
+            }
+          }
+        }
+      }
+    },
+    "cumulative": {
+      "default-scheduler": {
+        "jobs": 72,
+        "total_g": 0.3243128871966666,
+        "g_per_job": 0.004504345655509259,
+        "pct_vs_default": 0.0
+      },
+      "energy-scheduler": {
+        "jobs": 72,
+        "total_g": 0.29201622575999997,
+        "g_per_job": 0.004055780913333333,
+        "pct_vs_default": -9.958488457192152
+      },
+      "green-scheduler": {
+        "jobs": 72,
+        "total_g": 0.218061530155,
+        "g_per_job": 0.003028632363263889,
+        "pct_vs_default": -32.761990422303114
+      }
+    }
+  }
+}

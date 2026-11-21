@@ -1,0 +1,198 @@
+{
+  "experiment": "D. Carbon trace replay",
+  "trace": "green-scheduler/carbon/demo-trace.csv",
+  "trace_sha256": "9f44c6d9b398723fe8a2e9c822e93abd93d1c9c4d278432981fa74cfdeb58d24",
+  "cluster": "kind-green-six, 2 eligible workers per region",
+  "runner_args": "--workers-per-region 2 --cpu 1 --input-region italy --runs 1 --jobs 6 --limit 300000 --repeats 30 --timeout 120 --carbon-snapshot green-plugin/.runtime/carbon-inputs.json",
+  "policy_order": {
+    "1": [
+      "default-scheduler",
+      "energy-scheduler",
+      "green-scheduler"
+    ],
+    "2": [
+      "energy-scheduler",
+      "green-scheduler",
+      "default-scheduler"
+    ],
+    "3": [
+      "green-scheduler",
+      "default-scheduler",
+      "energy-scheduler"
+    ]
+  },
+  "note": "Carbon values are synthetic (source synthetic-demo). Session folders are under green-scheduler/results/.",
+  "conditions": [
+    {
+      "replay_at": "2026-11-11T00:00:00Z",
+      "expected_carbon_region": "italy",
+      "expected_energy_region": "cyprus",
+      "warmup": {
+        "policy": "green-scheduler",
+        "session": "20261121T104059Z-f45e8a",
+        "note": "discarded from statistics"
+      },
+      "batches": [
+        {
+          "round": 1,
+          "policy": "default-scheduler",
+          "session": "20261121T104159Z-61c431"
+        },
+        {
+          "round": 1,
+          "policy": "energy-scheduler",
+          "session": "20261121T104303Z-4ee867"
+        },
+        {
+          "round": 1,
+          "policy": "green-scheduler",
+          "session": "20261121T104356Z-a5c420"
+        },
+        {
+          "round": 2,
+          "policy": "energy-scheduler",
+          "session": "20261121T104450Z-1cb979"
+        },
+        {
+          "round": 2,
+          "policy": "green-scheduler",
+          "session": "20261121T104555Z-d3c93e"
+        },
+        {
+          "round": 2,
+          "policy": "default-scheduler",
+          "session": "20261121T104658Z-a9de31"
+        },
+        {
+          "round": 3,
+          "policy": "green-scheduler",
+          "session": "20261121T104746Z-30a36a"
+        },
+        {
+          "round": 3,
+          "policy": "default-scheduler",
+          "session": "20261121T104837Z-2b1680"
+        },
+        {
+          "round": 3,
+          "policy": "energy-scheduler",
+          "session": "20261121T104926Z-577c1f"
+        }
+      ]
+    },
+    {
+      "replay_at": "2026-11-11T01:00:00Z",
+      "expected_carbon_region": "cyprus",
+      "expected_energy_region": "cyprus",
+      "warmup": {
+        "policy": "green-scheduler",
+        "session": "20261121T105039Z-b823a8",
+        "note": "discarded from statistics"
+      },
+      "batches": [
+        {
+          "round": 1,
+          "policy": "default-scheduler",
+          "session": "20261121T105132Z-e64caf"
+        },
+        {
+          "round": 1,
+          "policy": "energy-scheduler",
+          "session": "20261121T105228Z-7f1f33"
+        },
+        {
+          "round": 1,
+          "policy": "green-scheduler",
+          "session": "20261121T105324Z-9adf92"
+        },
+        {
+          "round": 2,
+          "policy": "energy-scheduler",
+          "session": "20261121T105416Z-e1b3c8"
+        },
+        {
+          "round": 2,
+          "policy": "green-scheduler",
+          "session": "20261121T105511Z-f98cc2"
+        },
+        {
+          "round": 2,
+          "policy": "default-scheduler",
+          "session": "20261121T105605Z-303175"
+        },
+        {
+          "round": 3,
+          "policy": "green-scheduler",
+          "session": "20261121T105703Z-2bc826"
+        },
+        {
+          "round": 3,
+          "policy": "default-scheduler",
+          "session": "20261121T105753Z-857ce4"
+        },
+        {
+          "round": 3,
+          "policy": "energy-scheduler",
+          "session": "20261121T105844Z-3d9a51"
+        }
+      ]
+    },
+    {
+      "replay_at": "2026-11-11T02:00:00Z",
+      "expected_carbon_region": "greece",
+      "expected_energy_region": "cyprus",
+      "warmup": {
+        "policy": "green-scheduler",
+        "session": "20261121T105949Z-148be0",
+        "note": "discarded from statistics"
+      },
+      "batches": [
+        {
+          "round": 1,
+          "policy": "default-scheduler",
+          "session": "20261121T110043Z-63ba30"
+        },
+        {
+          "round": 1,
+          "policy": "energy-scheduler",
+          "session": "20261121T110130Z-7c904e"
+        },
+        {
+          "round": 1,
+          "policy": "green-scheduler",
+          "session": "20261121T110220Z-d392be"
+        },
+        {
+          "round": 2,
+          "policy": "energy-scheduler",
+          "session": "20261121T110316Z-b1c795"
+        },
+        {
+          "round": 2,
+          "policy": "green-scheduler",
+          "session": "20261121T110407Z-8723fb"
+        },
+        {
+          "round": 2,
+          "policy": "default-scheduler",
+          "session": "20261121T110500Z-48e5b2"
+        },
+        {
+          "round": 3,
+          "policy": "green-scheduler",
+          "session": "20261121T110559Z-d35032"
+        },
+        {
+          "round": 3,
+          "policy": "default-scheduler",
+          "session": "20261121T110646Z-565d69"
+        },
+        {
+          "round": 3,
+          "policy": "energy-scheduler",
+          "session": "20261121T110734Z-7c65d4"
+        }
+      ]
+    }
+  ]
+}

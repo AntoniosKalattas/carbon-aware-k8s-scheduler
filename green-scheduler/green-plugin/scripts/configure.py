@@ -17,6 +17,26 @@ REGIONS = {
 }
 PREDICTED_SECONDS = 10.5
 
+# Per-job power (W) for a 1-CPU job. 'synthetic' is the original invented model
+# (default, keeps experiments A-D reproducible). 'documented' derives watts from
+# published SPECpower_ssj2008 results: average active power at 100% target load
+# divided by hardware threads (a Kubernetes 1-CPU request is one hyperthread).
+# These are documented model inputs, NOT measurements of the kind workers, and
+# the region -> server class mapping is an explicit experimental assumption.
+SPEC_RESULTS = {
+    'cyprus': dict(server='Dell PowerEdge R7525 (2x AMD EPYC 7702)', watts_100=393, threads=256,
+                   url='https://www.spec.org/power_ssj2008/results/res2020q2/power_ssj2008-20200324-01021.html'),
+    'greece': dict(server='Dell PowerEdge R710 (2x Intel Xeon X5670)', watts_100=236, threads=24,
+                   url='https://www.spec.org/power_ssj2008/results/res2010q2/power_ssj2008-20100504-00259.html'),
+    'italy': dict(server='Dell PowerEdge R730 (2x Intel Xeon E5-2699 v3)', watts_100=272, threads=72,
+                  url='https://www.spec.org/power_ssj2008/results/res2015q1/power_ssj2008-20150203-00686.html'),
+}
+POWER_PROFILES = {
+    'synthetic': {region: profile['watts'] for region, profile in REGIONS.items()},
+    'documented': {region: round(spec['watts_100'] / spec['threads'], 4)
+                   for region, spec in SPEC_RESULTS.items()},
+}
+
 
 def timestamp(value):
     """Require an explicit timezone and normalize comparisons to UTC."""
@@ -26,13 +46,17 @@ def timestamp(value):
     return result.astimezone(timezone.utc)
 
 
-def carbon_snapshot(trace=None, at=None, max_age_minutes=60):
+def carbon_snapshot(trace=None, at=None, max_age_minutes=60, power_profile='synthetic'):
     """Select the latest past reading per region, with a documented fallback."""
     if (trace is None) != (at is None):
         raise ValueError('--trace and --at must be supplied together')
     if not math.isfinite(max_age_minutes) or max_age_minutes <= 0:
         raise ValueError('--max-age-minutes must be positive and finite')
+    if power_profile not in POWER_PROFILES:
+        raise ValueError(f'--power-profile must be one of {sorted(POWER_PROFILES)}')
     profiles = copy.deepcopy(REGIONS)
+    for region, watts in POWER_PROFILES[power_profile].items():
+        profiles[region]['watts'] = watts
     provenance = {
         'schema_version': 1,
         'mode': 'static',
@@ -41,8 +65,14 @@ def carbon_snapshot(trace=None, at=None, max_age_minutes=60):
         'trace_file': None,
         'max_age_minutes': max_age_minutes,
         'predicted_seconds': PREDICTED_SECONDS,
+        'power_profile': power_profile,
         'regions': {},
     }
+    if power_profile == 'documented':
+        provenance['power_sources'] = {
+            region: dict(spec, basis='average active power at 100% target load / hardware threads',
+                         kind='documented model input, not a measurement')
+            for region, spec in SPEC_RESULTS.items()}
     if trace is None:
         provenance['regions'] = {
             region: dict(profile, status='static', source='synthetic-fixed-model',
@@ -99,7 +129,10 @@ def carbon_snapshot(trace=None, at=None, max_age_minutes=60):
 
 
 def scheduler_config(regions, kubeconfig):
-    profiles = []
+    # baseline-scheduler: same binary and process, framework default plugins,
+    # no GreenScore. Used only as an overhead control; not named
+    # default-scheduler so it never races the in-cluster scheduler.
+    profiles = [{'schedulerName': 'baseline-scheduler'}]
     for mode, name in [('energy', 'energy-scheduler'), ('carbon', 'green-scheduler')]:
         profiles.append({
             'schedulerName': name,
@@ -121,9 +154,12 @@ def main():
     parser.add_argument('--trace', type=Path, help='CSV with carbon readings and source labels')
     parser.add_argument('--at', help='Explicit replay timestamp, for example 2026-11-11T00:00:00Z')
     parser.add_argument('--max-age-minutes', type=float, default=60)
+    parser.add_argument('--power-profile', choices=sorted(POWER_PROFILES), default='synthetic',
+                        help='synthetic (default, 40/60/80 W) or documented (SPECpower-derived)')
     args = parser.parse_args()
     try:
-        regions, provenance = carbon_snapshot(args.trace, args.at, args.max_age_minutes)
+        regions, provenance = carbon_snapshot(args.trace, args.at, args.max_age_minutes,
+                                              args.power_profile)
     except (OSError, ValueError, TypeError, AttributeError, csv.Error) as error:
         parser.error(str(error))
     runtime = ROOT / '.runtime'
@@ -136,9 +172,10 @@ def main():
         path = runtime / name
         path.write_text(json.dumps(data, indent=2, allow_nan=False) + '\n')
         path.chmod(0o600)
-    print(f'Carbon inputs: {provenance["mode"]}, replay time {provenance["replay_at"]}')
+    print(f'Carbon inputs: {provenance["mode"]}, replay time {provenance["replay_at"]}, '
+          f'power profile {provenance["power_profile"]}')
     for region, detail in provenance['regions'].items():
-        print(f'  {region}: {detail["carbon"]} gCO2e/kWh ({detail["status"]})')
+        print(f'  {region}: {detail["carbon"]} gCO2e/kWh ({detail["status"]}), {detail["watts"]} W')
 
 
 if __name__ == '__main__':

@@ -5,3 +5,14 @@ green-scheduler/results 2/
 green-scheduler/worker-comparison-results.zip
 green-scheduler/green-plugin/.runtime/
 green-scheduler/green-plugin/bin/
+green-scheduler/.work/
+# Raw Electricity Maps exports (ODbL; large). Regenerate traces with carbon/make_trace.py.
+green-scheduler/carbon/real/
+# Nov 21, 2026 sessions (experiments D, E, overhead control): the large Kubernetes
+# dumps are packed in green-scheduler/results-archive/*-k8s-dumps.tar.gz instead.
+# Summaries (jobs.csv, batches.csv, settings.json, carbon-inputs.json) and pod logs stay loose.
+green-scheduler/results/20261121T*/nodes.json
+green-scheduler/results/20261121T*/run-*/jobs.json
+green-scheduler/results/20261121T*/run-*/pods.json
+green-scheduler/results/20261121T*/run-*/events.json
+green-scheduler/results/20261121T*/run-*/submitted.json

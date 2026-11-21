@@ -96,13 +96,51 @@ between trace timestamps and archive the generated `carbon-inputs.json` with
 from the benchmark directory. See the [replay guide](../carbon/README.md) for
 schema, provenance, expected placement, and stale/missing fallback.
 
-## Remaining validation
+## Power profiles
 
-The existing fixed-input runs verified placement, resource-feasibility fallback,
-and both eligible-worker configurations. New trace replay conditions still
-require cluster execution. Further work includes measured/documented energy
-profiles, verified live carbon retrieval, predicted-versus-observed energy
-accounting, and scheduler overhead instrumentation.
+`--power-profile` (forwarded by `start.sh`) selects per-job watts:
+
+- `synthetic` (default): the invented 40/60/80 W used by experiments A–D.
+- `documented`: derived from published SPECpower_ssj2008 results, as full-load
+  power divided by hardware threads. Cyprus 1.5352 W (Dell R7525, 2x EPYC 7702),
+  Greece 9.8333 W (Dell R710, 2x Xeon X5670), Italy 3.7778 W (Dell R730,
+  2x Xeon E5-2699 v3). The region → server mapping is an assumption. These are
+  documented model inputs, not measurements.
+
+```bash
+bash scripts/start.sh kind-green-six \
+  --trace ../carbon/electricitymaps-2024-10-16.csv --at 2024-10-16T12:00:00Z \
+  --power-profile documented
+```
+
+The selected profile and its SPEC source URLs are recorded in `carbon-inputs.json`.
+
+## Overhead control profile
+
+`scheduler.json` also contains `baseline-scheduler`. It is the same binary and
+process, with the framework's default plugins and no GreenScore. It exists only
+to compare scheduler metrics against the GreenScore profiles; it is deliberately
+not named `default-scheduler`, so it never races the in-cluster scheduler. See
+[overhead control](../analysis/overhead-control.md).
+
+## Validation status
+
+The fixed-input runs verified placement, resource-feasibility fallback, and both
+eligible-worker configurations. Two replay experiments have run on the
+six-worker cluster since then.
+
+- **Synthetic demo trace (experiment D).** Three timestamps, run on
+  November 21, 2026. Carbon-policy placement matched the expected region at each
+  timestamp. See [replay results](../analysis/replay-results.md).
+- **Recorded Electricity Maps 2024 data with the documented power profile
+  (experiment E).** Six timestamps, also run November 21, 2026. Carbon-policy
+  placement matched the minimum modeled cost in all 12 carbon batches. See
+  [real replay results](../analysis/real-replay-results.md).
+
+Scheduler metrics and Go micro-benchmarks measured GreenScore's cost; see
+[overhead control](../analysis/overhead-control.md). Further work includes
+measured per-node power, live carbon retrieval, and predicted-versus-observed
+energy accounting.
 
 Source API references:
 - https://github.com/kubernetes/kubernetes/blob/v1.37.0/staging/src/k8s.io/kube-scheduler/framework/interface.go

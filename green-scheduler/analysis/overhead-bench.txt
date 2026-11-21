@@ -1,0 +1,33 @@
+# go test -bench . -benchmem ./internal/model/   (2026-11-21T12:02:28Z)
+# host: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz, go version go1.27.3 darwin/amd64
+goos: darwin
+goarch: amd64
+pkg: example.com/green-scheduler/internal/model
+cpu: Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+BenchmarkScore/energy-12  	 8676080	       139.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/energy-12  	 7900594	       149.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/energy-12  	 8518785	       140.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/energy-12  	 8524862	       148.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/energy-12  	 8299726	       161.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/carbon-12  	 8758912	       146.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/carbon-12  	 8518562	       139.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/carbon-12  	 8607772	       138.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/carbon-12  	 8697024	       139.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScore/carbon-12  	 8643488	       143.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=3-12         	 2866755	       449.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=3-12         	 2827054	       432.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=3-12         	 2528053	       423.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=3-12         	 2734711	       425.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=3-12         	 2832070	       421.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=6-12         	 1385851	       871.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=6-12         	 1331194	       866.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=6-12         	 1315065	       880.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=6-12         	 1378030	       861.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=6-12         	 1384716	       913.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=100-12       	   76789	     17107 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=100-12       	   79213	     15219 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=100-12       	   81728	     14726 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=100-12       	   80820	     16944 ns/op	       0 B/op	       0 allocs/op
+BenchmarkScoreNodes/nodes=100-12       	   83019	     14476 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	example.com/green-scheduler/internal/model	39.919s

@@ -27,11 +27,53 @@ class CarbonTraceTests(unittest.TestCase):
         config = configure.scheduler_config(regions, Path('/private/kubeconfig'))
         self.assertFalse(config['leaderElection']['leaderElect'])
         self.assertEqual([p['schedulerName'] for p in config['profiles']],
-                         ['energy-scheduler', 'green-scheduler'])
-        for profile in config['profiles']:
+                         ['baseline-scheduler', 'energy-scheduler', 'green-scheduler'])
+        for profile in config['profiles'][1:]:
             self.assertEqual(set(profile['plugins']), {'score'})
             self.assertEqual(profile['pluginConfig'][0]['args']['regions'], regions)
         self.assertEqual(provenance['mode'], 'static')
+        self.assertEqual(provenance['power_profile'], 'synthetic')
+
+    def test_baseline_profile_uses_framework_defaults(self):
+        config = configure.scheduler_config(configure.REGIONS, Path('/private/kubeconfig'))
+        baseline = config['profiles'][0]
+        # No plugin overrides and no GreenScore args: the framework default plugins apply.
+        self.assertEqual(baseline, {'schedulerName': 'baseline-scheduler'})
+        self.assertNotIn('default-scheduler', [p['schedulerName'] for p in config['profiles']])
+        self.assertNotIn('GreenScore', json.dumps(baseline))
+
+    def test_power_profiles(self):
+        regions, provenance = configure.carbon_snapshot()
+        self.assertEqual({r: p['watts'] for r, p in regions.items()},
+                         {'cyprus': 40, 'greece': 60, 'italy': 80})
+        self.assertNotIn('power_sources', provenance)
+        regions, provenance = configure.carbon_snapshot(power_profile='documented')
+        self.assertEqual({r: p['watts'] for r, p in regions.items()},
+                         {'cyprus': round(393 / 256, 4), 'greece': round(236 / 24, 4),
+                          'italy': round(272 / 72, 4)})
+        self.assertEqual(provenance['power_profile'], 'documented')
+        self.assertEqual({r: d['watts'] for r, d in provenance['regions'].items()},
+                         {r: p['watts'] for r, p in regions.items()})
+        for spec in provenance['power_sources'].values():
+            self.assertTrue(spec['url'].startswith('https://www.spec.org/power_ssj2008/results/'))
+        # Carbon values are unaffected by the power profile.
+        self.assertEqual({r: p['carbon'] for r, p in regions.items()},
+                         {'cyprus': 700, 'greece': 350, 'italy': 100})
+        with self.assertRaises(ValueError):
+            configure.carbon_snapshot(power_profile='measured')
+
+    def test_real_trace_winners_with_documented_power(self):
+        trace = ROOT / 'carbon/electricitymaps-2024-10-16.csv'
+        if not trace.exists():
+            self.skipTest('real trace not generated')
+        expected = {0: 'italy', 4: 'italy', 8: 'greece', 12: 'cyprus', 16: 'italy', 20: 'italy'}
+        for hour, winner in expected.items():
+            with self.subTest(hour=hour):
+                regions, provenance = configure.carbon_snapshot(
+                    trace, f'2024-10-16T{hour:02d}:00:00Z', power_profile='documented')
+                self.assertTrue(all(d['status'] == 'trace' for d in provenance['regions'].values()))
+                self.assertEqual(min(regions, key=lambda r: regions[r]['watts'] * regions[r]['carbon']), winner)
+                self.assertEqual(min(regions, key=lambda r: regions[r]['watts']), 'cyprus')
 
     def test_demo_changes_carbon_winner_and_keeps_energy_profiles(self):
         trace = ROOT / 'carbon/demo-trace.csv'
@@ -98,7 +140,8 @@ class CarbonTraceTests(unittest.TestCase):
                 configure.main()
             config = json.loads((root / '.runtime/scheduler.json').read_text())
             provenance = json.loads((root / '.runtime/carbon-inputs.json').read_text())
-            self.assertEqual(config['profiles'][1]['pluginConfig'][0]['args']['regions']['cyprus']['carbon'], 50)
+            green = {p['schedulerName']: p for p in config['profiles']}['green-scheduler']
+            self.assertEqual(green['pluginConfig'][0]['args']['regions']['cyprus']['carbon'], 50)
             self.assertEqual(provenance['regions']['cyprus']['carbon'], 50)
             self.assertNotIn('clientConnection', provenance)
             self.assertEqual((root / '.runtime/carbon-inputs.json').stat().st_mode & 0o777, 0o600)
