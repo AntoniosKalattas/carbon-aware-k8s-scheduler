@@ -24,7 +24,6 @@ Greece, and Italy on containers sharing one laptop's physical resources.
 - [Replay carbon intensity CSV snapshots](green-scheduler/carbon/README.md)
 - [Raw experiment evidence](green-scheduler/results/)
 - [Aggregated tables and figures](green-scheduler/analysis/tables.md), regenerate with `python3 green-scheduler/scripts/analyze_results.py`
-- [Full project guide (PDF)](docs/project-guide.pdf)
 
 From the repository root, check the Python components with:
 
