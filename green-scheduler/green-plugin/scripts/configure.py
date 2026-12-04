@@ -17,12 +17,10 @@ REGIONS = {
 }
 PREDICTED_SECONDS = 10.5
 
-# Per-job power (W) for a 1-CPU job. 'synthetic' is the original invented model
-# (default, keeps experiments A-D reproducible). 'documented' derives watts from
-# published SPECpower_ssj2008 results: average active power at 100% target load
-# divided by hardware threads (a Kubernetes 1-CPU request is one hyperthread).
-# These are documented model inputs, NOT measurements of the kind workers, and
-# the region -> server class mapping is an explicit experimental assumption.
+# watts per 1-CPU job. 'synthetic' is the original made-up model (default, so
+# A-D still reproduce). 'documented' = SPECpower_ssj2008 full-load power / hw
+# threads, since cpu: 1 in k8s is one hyperthread. still model inputs, not
+# measurements, and the region -> server mapping is our pick.
 SPEC_RESULTS = {
     'cyprus': dict(server='Dell PowerEdge R7525 (2x AMD EPYC 7702)', watts_100=393, threads=256,
                    url='https://www.spec.org/power_ssj2008/results/res2020q2/power_ssj2008-20200324-01021.html'),
@@ -129,9 +127,8 @@ def carbon_snapshot(trace=None, at=None, max_age_minutes=60, power_profile='synt
 
 
 def scheduler_config(regions, kubeconfig):
-    # baseline-scheduler: same binary and process, framework default plugins,
-    # no GreenScore. Used only as an overhead control; not named
-    # default-scheduler so it never races the in-cluster scheduler.
+    # baseline-scheduler: default plugins, no GreenScore, only for the overhead
+    # control. not called default-scheduler so it doesn't race the real one
     profiles = [{'schedulerName': 'baseline-scheduler'}]
     for mode, name in [('energy', 'energy-scheduler'), ('carbon', 'green-scheduler')]:
         profiles.append({

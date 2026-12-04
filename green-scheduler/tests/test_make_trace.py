@@ -1,4 +1,3 @@
-"""Test the Electricity Maps -> replay trace converter on small synthetic CSVs."""
 import csv
 import importlib.util
 from pathlib import Path

@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
-# Overhead control (analysis/overhead-control.md): one scheduler launch with fixed
-# inputs, one discarded warm-up batch per profile, then 5 rotated rounds of
-# baseline-scheduler / energy-scheduler / green-scheduler, 30 small Jobs per batch.
-# Metrics are scraped before and after every batch.
-#
-# Usage (from anywhere; requires context kind-green-six and a built bin/green-scheduler):
-#   bash green-scheduler/scripts/run_overhead_control.sh
-#   python3 green-scheduler/scripts/metrics_deltas.py --tsv "$WORK/overhead.tsv" \
-#     --metrics-dir "$WORK/metrics-overhead" --out green-scheduler/analysis/overhead-control.json
-# WORK defaults to green-scheduler/.work (override with WORK_DIR).
+# Overhead control (analysis/overhead-control.md): one scheduler launch, a warm-up
+# per profile, then 5 rotated rounds of baseline/energy/green with 30 small Jobs
+# each and metrics scraped around every batch. Writes $WORK_DIR/overhead.tsv.
 set -euo pipefail
 GS="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${WORK_DIR:-$GS/.work}"; mkdir -p "$WORK"
