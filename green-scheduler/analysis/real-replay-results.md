@@ -1,102 +1,91 @@
-# E. Real carbon trace replay results (November 21, 2026)
+# E. Real carbon trace replay (Nov 21, 2026)
 
-This experiment repeats experiment D's design with **recorded** carbon intensity
-data instead of the invented `synthetic-demo` trace. It also replaces the
-invented 40/60/80 W powers with **documented** per-job power derived from
-published SPECpower results.
+Same design as experiment D, but with recorded Electricity Maps carbon data
+instead of the made-up trace, and per-job power derived from published
+SPECpower results instead of the invented 40/60/80 W.
 
-What each kind of value is:
+What kind of number is what:
 
 | Kind | Values |
 |---|---|
-| **Measured** on this cluster | Pod placement, Job completion, restarts, observed data-access wait, CPU workload time, batch time. |
-| **Recorded data** (not measured by us) | Hourly life-cycle carbon intensity from Electricity Maps for 2024-10-16. |
-| **Documented model inputs** (not measurements of the kind workers) | Per-job power derived from SPECpower_ssj2008 results, and the region → server-class mapping, which is our assumption. |
-| **Modeled** | Per-job energy and emissions = documented watts × 10.5 s predicted runtime × recorded carbon intensity. These are not measured savings. |
+| Measured on our cluster | placement, Job completion, restarts, observed data wait, CPU workload time, batch time |
+| Recorded data (not ours) | hourly life-cycle carbon intensity from Electricity Maps, 2024-10-16 |
+| Documented model inputs | per-job power from SPECpower_ssj2008 results, plus the region -> server mapping, which we picked |
+| Modeled | per-job energy and emissions = watts x 10.5 s x carbon. Not measured savings. |
 
-## Data source
+## Data
 
-- **Source.** Electricity Maps Data Portal, hourly 2024 exports for zones `CY`
-  (Cyprus), `GR` (Greece), and `IT` (Italy, national series). The export snapshot
-  files dated 2026-02-10 are in `carbon/real/`.
-- **Column.** `Carbon intensity gCO₂eq/kWh (Life cycle)` (LCA).
-- **Citation and license.** As noted in `carbon/README.md`, secondary sources
-  describe the data as Open Database License (ODbL). The portal's own citation
-  text could not be fetched automatically (HTTP 403), so confirm the wording on
-  the portal before submission.
-- **Coverage.** 8,784 hourly rows per zone, none blank. Estimated rows: CY 35,
-  GR 16, IT 26. The chosen day contains none.
-- **Trace.** `carbon/make_trace.py` wrote `carbon/electricitymaps-2024-10-16.csv`
-  (72 rows, SHA-256 `6986d35ead8d7ac0495d3edd2c540c53a11c831b5ee62a1e9b66e62de0c02792`).
+- Electricity Maps Data Portal, hourly 2024 exports for `CY`, `GR` and `IT`
+  (national series), exported 2026-02-10, kept in `carbon/real/` (git-ignored).
+- Column: `Carbon intensity gCO₂eq/kWh (Life cycle)`.
+- License: ODbL according to secondary sources. TODO: confirm the citation
+  text on the portal (see `carbon/README.md`).
+- 8,784 rows per zone, none blank. Estimated rows: CY 35, GR 16, IT 26; none on
+  the chosen day.
+- `carbon/make_trace.py` wrote `carbon/electricitymaps-2024-10-16.csv` (72 rows,
+  SHA-256 `6986d35ead8d7ac0495d3edd2c540c53a11c831b5ee62a1e9b66e62de0c02792`).
 
-### Chosen day: 2024-10-16
+Why 2024-10-16: out of the 252 days that were complete, had no estimated hours
+and had at least two changes in the lowest-carbon region, it ranked first. The
+carbon policy's expected pick hits all three regions over the six replay times,
+changes three times, and never comes close to a tie (smallest margin 7.3%). By
+raw intensity the lowest region flips between Italy and Greece 3 times; Cyprus
+is never lowest (582-1,085 g/kWh that day).
 
-The script considered only days where all 24 hours were present for all three
-zones, none was estimated, and the lowest-carbon region changed at least twice.
-252 days qualified. 2024-10-16 ranked first because the carbon policy's expected
-choice covers all three regions across the six replay times, changes three
-times, and is never a near-tie (smallest margin 7.3%). On that day the lowest
-raw LCA intensity alternates between Italy and Greece (3 changes). Cyprus is
-never the lowest; it ranges 582–1,085 g/kWh that day.
+## Power
 
-## Power assumptions (documented model inputs)
-
-We cannot measure per-region power on one laptop. Per-job power for a 1-CPU job
-is the SPECpower_ssj2008 **average active power at 100% target load divided by
-hardware threads**, because a Kubernetes `cpu: 1` request is one hyperthread.
-This attributes a full-load per-thread share and ignores idle and partial-load
-behavior. That is a simplification.
+We can't measure per-region power on one laptop. Per-job power for a 1-CPU job
+is SPECpower_ssj2008 average active power at 100% load divided by hardware
+threads, since `cpu: 1` in Kubernetes is one hyperthread. This ignores idle and
+partial load.
 
 | Server class (SPECpower result) | 100% load power | Threads | Per-job W | Energy per 10.5 s job | Region (assumed) |
 |---|---:|---:|---:|---:|---|
-| Newer: Dell PowerEdge R7525, 2x AMD EPYC 7702 (tested Mar 2020) — [power_ssj2008-20200324-01021](https://www.spec.org/power_ssj2008/results/res2020q2/power_ssj2008-20200324-01021.html) | 393 W | 256 | 1.5352 | 0.0045 Wh | Cyprus |
-| Mid: Dell PowerEdge R730, 2x Intel Xeon E5-2699 v3 (tested Jan 2015) — [power_ssj2008-20150203-00686](https://www.spec.org/power_ssj2008/results/res2015q1/power_ssj2008-20150203-00686.html) | 272 W | 72 | 3.7778 | 0.0110 Wh | Italy |
-| Older: Dell PowerEdge R710, 2x Intel Xeon X5670 (tested May 2010) — [power_ssj2008-20100504-00259](https://www.spec.org/power_ssj2008/results/res2010q2/power_ssj2008-20100504-00259.html) | 236 W | 24 | 9.8333 | 0.0287 Wh | Greece |
+| Newer: Dell PowerEdge R7525, 2x AMD EPYC 7702 (tested Mar 2020), [power_ssj2008-20200324-01021](https://www.spec.org/power_ssj2008/results/res2020q2/power_ssj2008-20200324-01021.html) | 393 W | 256 | 1.5352 | 0.0045 Wh | Cyprus |
+| Mid: Dell PowerEdge R730, 2x Intel Xeon E5-2699 v3 (tested Jan 2015), [power_ssj2008-20150203-00686](https://www.spec.org/power_ssj2008/results/res2015q1/power_ssj2008-20150203-00686.html) | 272 W | 72 | 3.7778 | 0.0110 Wh | Italy |
+| Older: Dell PowerEdge R710, 2x Intel Xeon X5670 (tested May 2010), [power_ssj2008-20100504-00259](https://www.spec.org/power_ssj2008/results/res2010q2/power_ssj2008-20100504-00259.html) | 236 W | 24 | 9.8333 | 0.0287 Wh | Greece |
 
-The documented active-idle powers were 72.3 W, 46.9 W, and 64.6 W respectively.
-They are not used in the per-job value.
+Active-idle power was 72.3, 46.9 and 64.6 W respectively (not used).
 
-**Mapping assumption.** We evaluated all six region → server mappings on the
-full 2024 data. If the newest server is in Greece or Italy, that region is both
-energy-optimal and (almost always) carbon-optimal, so the two policies would
-coincide. Only with the newest server in Cyprus, the highest-carbon grid, do the
-energy-optimal and carbon-optimal regions differ for a meaningful share of hours.
-The real data supports that contrast, so Cyprus = newest. Of the two remaining
-mappings, Greece = oldest and Italy = mid gave more within-day variation in the
-carbon policy's choice: across 2024, carbon-optimal was Italy 85%, Cyprus 14%,
-and Greece 0.5% of hours. The mapping is an experimental assumption, not a claim
-about real datacenters in these countries.
+Mapping: we tried all six region -> server mappings on the full 2024 data. If
+the newest server is in Greece or Italy, that region is almost always both
+energy- and carbon-optimal, so the two policies would do the same thing. Only
+with the newest server in Cyprus (the dirtiest grid) do they disagree for a
+meaningful share of hours, so Cyprus = newest. Of the two remaining options,
+Greece = oldest / Italy = mid gave more variation within a day (over 2024 the
+carbon-optimal region was Italy 85%, Cyprus 14%, Greece 0.5% of hours). This is
+an experimental choice, not a claim about real datacenters.
 
-Configuration: `configure.py --power-profile documented`. The default stays
-`synthetic`, so experiments A–D remain reproducible. Each session's
-`carbon-inputs.json` records `power_profile: documented` and the SPEC source URLs.
+Enabled with `configure.py --power-profile documented`. The default is still
+`synthetic` so A-D reproduce. Each session's `carbon-inputs.json` records
+`power_profile: documented` and the SPEC URLs.
 
 ## Setup
 
-The setup is the same cluster and controls as experiment D:
+Same cluster and controls as D: `kind-green-six`, 6 eligible workers,
+Kubernetes v1.37.0, i7-9750H laptop with a 12 CPU / 7.65 GiB Docker VM and an
+idle second kind cluster, `python:3.12.8-slim` (`sha256:2199a628…92a2f0`)
+preloaded.
 
-- **Cluster:** `kind-green-six`, 6 eligible workers (2 per region), Kubernetes v1.37.0.
-- **Host:** i7-9750H laptop, Docker VM with 12 CPUs / 7.65 GiB, plus an idle second kind cluster.
-- **Image:** `python:3.12.8-slim`, digest `sha256:2199a628…92a2f0`, preloaded on all workers.
+For each of 00, 04, 08, 12, 16 and 20 UTC:
 
-For each of 00:00, 04:00, 08:00, 12:00, 16:00, and 20:00 UTC:
+1. Restart the scheduler: `start.sh kind-green-six --trace
+   ../carbon/electricitymaps-2024-10-16.csv --at <T> --power-profile documented`
+2. One discarded warm-up batch.
+3. 2 rounds x 3 policies, rotated.
+4. Batch args: `--cpu 1 --input-region italy --jobs 6 --limit 300000
+   --repeats 30 --timeout 180 --carbon-snapshot …`
+5. Before every batch, check `replay_at`, trace file, power profile and
+   scheduler PID.
 
-1. Restart the scheduler with
-   `start.sh kind-green-six --trace ../carbon/electricitymaps-2024-10-16.csv --at <T> --power-profile documented`.
-2. Run one discarded warm-up batch.
-3. Run 2 rounds × 3 policies with rotated order.
-4. Use the batch settings `--cpu 1 --input-region italy --jobs 6 --limit 300000 --repeats 30 --timeout 180 --carbon-snapshot …`.
-5. Before every batch, check that `replay_at`, the trace file, the power profile, and the scheduler process ID were unchanged.
-
-Totals: **36 measured batches, 216 Jobs** (12 batches and 72 Jobs per policy),
-plus 6 warm-ups (36 Jobs). The session index is `analysis/real-replay-sessions.json`.
-Driver: `scripts/run_replay.sh e`; checks: `scripts/verify_replay.py`; see the
-reproduction section in `green-scheduler/README.md`.
+36 measured batches, 216 Jobs (12 batches / 72 Jobs per policy), plus 6
+warm-ups. Index: `analysis/real-replay-sessions.json`. Scripts:
+`scripts/run_replay.sh e`, `scripts/verify_replay.py`.
 
 ## Results
 
-All 42 batches succeeded: 252/252 Jobs `Succeeded`, 0 restarts, no timeouts,
-checksum 779910 in every log, and one image digest.
+All 42 batches succeeded: 252/252 Jobs, 0 restarts, no timeouts, checksum
+779910 everywhere, one image digest.
 
 | Replay time (UTC) | LCA C/G/I gCO2eq/kWh | Carbon policy placed (both rounds) | Expected (min watts × carbon) | Energy policy | Default |
 |---|---|---|---|---|---|
@@ -107,11 +96,10 @@ checksum 779910 in every log, and one image digest.
 | 16:00 | 1077 / 296 / 326 | 12 Italy | Italy | 12 Cyprus | 4/4/4 |
 | 20:00 | 986 / 285 / 279 | 12 Italy | Italy | 12 Cyprus | 4/4/4 |
 
-**Pass/fail: all six timestamps passed.** The carbon policy matched the modeled
-optimum in all 12 of its batches. The energy policy stayed in Cyprus in all 12.
-Default placed exactly one Job per worker in every batch.
+All six timestamps pass: carbon matched the modeled optimum in all 12 of its
+batches, energy stayed in Cyprus in all 12, default put one Job per worker.
 
-Modeled gCO2e per Job (from `tables.md` section E):
+Modeled gCO2e per Job (`tables.md` section E):
 
 | Replay time (UTC) | Default | Energy | Carbon | Mean added wait (s), D / E / C |
 |---|---:|---:|---:|---|
@@ -122,69 +110,57 @@ Modeled gCO2e per Job (from `tables.md` section E):
 | 16:00 | 0.00564 | 0.00482 | 0.00359 | 0.701 / 1.001 / 0.101 |
 | 20:00 | 0.00522 | 0.00442 | 0.00307 | 0.701 / 1.001 / 0.101 |
 
-Cumulative over all measured Jobs (72 per policy, modeled):
+Totals over 72 Jobs per policy (modeled):
 
 | Policy | Cumulative modeled gCO2e | gCO2e/Job | vs default |
 |---|---:|---:|---:|
-| Default | 0.3243 | 0.00450 | — |
-| Energy-aware | 0.2920 | 0.00406 | −10.0% |
-| Carbon-aware | 0.2181 | 0.00303 | −32.8% |
+| Default | 0.3243 | 0.00450 | |
+| Energy-aware | 0.2920 | 0.00406 | -10.0% |
+| Carbon-aware | 0.2181 | 0.00303 | -32.8% |
 
 ![Real trace replay](figures/real_replay.png)
 
-## What it shows
+## Takeaways
 
-1. **Placement follows recorded carbon data.** Restarting the scheduler at each
-   replay time moved the carbon policy across all three regions over the day
-   (Italy → Greece at 08:00 → Cyprus at 12:00 → Italy). Every batch matched the
-   region with the lowest documented-watts × recorded-carbon cost.
-2. **The policy minimizes modeled cost, not raw intensity.** The carbon policy
-   chose the lowest-intensity grid at only 3 of 6 times (00:00, 08:00, 20:00).
-   At 04:00 and 16:00 it chose Italy, although Greece's intensity was lower,
-   because Greece is mapped to the oldest, highest-power server. At 12:00 it
-   chose Cyprus, the highest-intensity grid, because Cyprus's documented
-   per-job power is 6.4× lower than Greece's. These choices depend entirely on
-   the power mapping assumption.
-3. **The energy policy ignores carbon.** It stayed in Cyprus throughout. Under
-   this mapping it still models 10% below default, because Cyprus's low per-job
-   power partly offsets its high intensity. It coincides with the carbon policy
-   only at 12:00.
-4. **Modeled emissions.** The carbon policy's cumulative modeled emissions were
-   32.8% below default and 25.3% below energy (0.2181 vs 0.2920 g). The absolute
-   amounts are tiny (milligrams per Job) because the Jobs are 10.5 s of one
-   CPU thread.
-5. **Locality trade-off (measured wait).** With input in Italy, the carbon policy
-   had the 0.10 s local wait at the four Italy timestamps and 1.00 s at 08:00
-   and 12:00. Two Jobs at 12:00 overshot the 1.00 s modeled sleep (1.185 s and
-   1.054 s observed), which raises that mean to 1.021 s. Default averaged
-   0.70 s; energy always 1.00 s.
+1. Placement follows the recorded data: Italy, then Greece at 08:00, Cyprus at
+   12:00, back to Italy. Every batch went to the lowest watts x carbon region.
+2. It minimizes modeled cost, not raw intensity. Only 3 of 6 picks (00, 08, 20)
+   were the cleanest grid. At 04 and 16 it chose Italy over the slightly
+   cleaner Greece because Greece has the oldest server. At 12 it chose Cyprus,
+   the dirtiest grid, because its per-job power is 6.4x lower than Greece's.
+   All of this hinges on the power mapping.
+3. Energy stays in Cyprus. Under this mapping that's still 10% below default
+   because Cyprus's low power partly makes up for its dirty grid. It matches
+   carbon only at 12:00.
+4. Carbon's total was 32.8% below default and 25.3% below energy (0.2181 vs
+   0.2920 g). The absolute numbers are milligrams per Job since each Job is
+   10.5 s on one thread.
+5. Locality (measured): with input in Italy, carbon got 0.10 s at the four Italy
+   times and 1.00 s at 08 and 12. Two Jobs at 12:00 overshot the 1.00 s sleep
+   (1.185 and 1.054 s), so that mean is 1.021 s. Default averaged 0.70 s,
+   energy 1.00 s.
 
 ## Limitations
 
-- **Shared hardware.** All "regions" are containers on one laptop, with an idle
-  second kind cluster on the same Docker VM. The data-access wait is a modeled
-  `sleep` (5 ms or 50 ms RTT × 20).
-- **Modeled power.** Per-job power is derived from public SPECpower results
-  (full-load power ÷ threads), not measured. The region → server mapping is an
-  assumption chosen to separate the energy and carbon objectives. A different
-  mapping changes which region wins (see "Mapping assumption").
-- **Modeled emissions.** Emissions use the fixed 10.5 s predicted runtime. On
-  this host the measured CPU workload took 36.8–42.8 s per Job (condition means)
-  and batches took 41.8–49.2 s. Measured runtime does not enter the model, and
-  real per-Job energy would differ.
-- **Slower host than A–C.** Batch and CPU times are not comparable with
-  experiments A–C, which measured about 10.4–12.2 s of CPU per Job.
-- **Sample size.** Each policy has 12 measured batches (72 Jobs): 2 per timestamp,
-  6 timestamps from one day. Placement was deterministic, but no statistical
-  claim about timing differences is made.
-- **One day, six snapshots.** The scheduler holds a fixed snapshot per launch.
-  Real deployment would need live updates and the data latency of a real-time
-  feed. Hourly LCA values are recorded estimates by Electricity Maps, not direct
-  measurements.
+- Shared hardware: all "regions" are containers on one laptop next to an idle
+  second kind cluster. The data wait is a `sleep` (20 x 5 or 50 ms).
+- Power isn't measured. It's derived from SPECpower (full load / threads), and
+  the region mapping was chosen to separate the two policies. Another mapping
+  changes the winners.
+- Emissions use the fixed 10.5 s runtime. Measured CPU time here was 36.8-42.8 s
+  per Job (condition means), batches 41.8-49.2 s. Real per-Job energy would be
+  different.
+- Slower host than A-C (which saw about 10.4-12.2 s CPU per Job), so times
+  aren't comparable.
+- 12 batches (72 Jobs) per policy from 6 snapshots of one day. Placement was
+  deterministic, but we make no timing claims.
+- The scheduler holds one snapshot per launch. A real deployment would need
+  live updates and would see feed latency. The hourly values are Electricity
+  Maps estimates, not direct measurements.
 
 ## Sessions
 
-Session folders are in `results/`.
+Folders are in `results/`.
 
 | Replay time (UTC) | Warm-up (discarded) | Round | Default | Energy | Carbon |
 |---|---|---:|---|---|---|

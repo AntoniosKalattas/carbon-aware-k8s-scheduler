@@ -1,35 +1,42 @@
-# Scheduler overhead control (November 21, 2026)
+# Scheduler overhead control (Nov 21, 2026)
 
-Question: what does GreenScore cost compared with the **same scheduler binary
-and process** running without GreenScore?
-
-Everything below is **measured** on this one laptop: scheduler metrics and Go
-micro-benchmarks. No energy or carbon values are involved.
+How much does GreenScore cost compared with the same scheduler binary and
+process without it? Everything here is measured (scheduler metrics and Go
+benchmarks) on one laptop. No energy or carbon numbers involved.
 
 ## Setup
 
-| Item | Value |
-|---|---|
-| Scheduler | One `bin/green-scheduler` process, `bash scripts/start.sh kind-green-six` (fixed synthetic inputs, no trace), `--v=4`, launched once for all batches. |
-| Profiles | `baseline-scheduler`: framework default plugins, no overrides, no GreenScore. Its score-capable plugins per the startup log are TaintToleration, NodeAffinity, NodeResourcesFit, PodTopologySpread, InterPodAffinity, DynamicResources, NodeResourcesBalancedAllocation, and ImageLocality. `energy-scheduler` and `green-scheduler`: all default Score plugins disabled, GreenScore as the only Score plugin. Filters are identical. |
-| Cluster | `kind-green-six`, 6 eligible workers (2 per region), Kubernetes v1.37.0; host i7-9750H, Docker VM 12 CPUs / 7.65 GiB; an idle second kind cluster on the same VM. |
-| Workload | 30 Jobs per batch, `--cpu 1 --limit 10000 --repeats 1 --workers-per-region 2 --timeout 120`, no input region, image digest `sha256:2199a628…92a2f0`. |
-| Design | One discarded warm-up batch per profile, then 5 rounds x 3 profiles with rotated order (B,E,G / E,G,B / G,B,E / B,E,G / E,G,B): 15 measured batches, 450 Jobs. |
-| Metrics | `/metrics` on 127.0.0.1:10269 (client-certificate auth decoded from the private kubeconfig into a temporary directory and deleted after each scrape, the same method as experiment D). Scripts: `scripts/run_overhead_control.sh`, `scripts/scrape_metrics.py`, `scripts/metrics_deltas.py`. Scraped immediately before and after every batch; histogram deltas summed over the measured batches. Raw deltas and cumulative buckets are in `overhead-control.json`. |
+- Scheduler: one `bin/green-scheduler` process launched once with
+  `bash scripts/start.sh kind-green-six` (fixed synthetic inputs, no trace),
+  `--v=4`.
+- Profiles: `baseline-scheduler` runs the framework defaults with no GreenScore
+  (score plugins per the startup log: TaintToleration, NodeAffinity,
+  NodeResourcesFit, PodTopologySpread, InterPodAffinity, DynamicResources,
+  NodeResourcesBalancedAllocation, ImageLocality). `energy-scheduler` and
+  `green-scheduler` disable all default score plugins and use only GreenScore.
+  Filters are the same.
+- Cluster: `kind-green-six`, 6 eligible workers, Kubernetes v1.37.0. Host
+  i7-9750H, Docker VM 12 CPUs / 7.65 GiB, an idle second kind cluster on the
+  same VM.
+- Workload: 30 Jobs per batch, `--cpu 1 --limit 10000 --repeats 1
+  --workers-per-region 2 --timeout 120`, no input region, image digest
+  `sha256:2199a628…92a2f0`.
+- Design: one discarded warm-up per profile, then 5 rounds x 3 profiles in
+  rotated order (B,E,G / E,G,B / G,B,E / B,E,G / E,G,B). 15 batches, 450 Jobs.
+- Metrics: `/metrics` on 127.0.0.1:10269 scraped right before and after each
+  batch, histogram deltas summed over measured batches. Raw data in
+  `overhead-control.json`. Scripts: `scripts/run_overhead_control.sh`,
+  `scripts/scrape_metrics.py`, `scripts/metrics_deltas.py`.
 
-All 18 batches (including warm-ups) succeeded: 540/540 Jobs, 0 restarts, checksum
-1229 in every log, and one image digest. Placement per batch:
+All 18 batches (warm-ups included) succeeded: 540/540 Jobs, 0 restarts,
+checksum 1229 everywhere, one image digest. Placement per batch: baseline 5 per
+worker (10/10/10), energy 22 Cyprus + 8 Greece, green 22 Italy + 8 Greece. The
+custom profiles fill both preferred workers (11 pods each) and spill to the
+next region.
 
-- **baseline:** 5 Jobs per worker (10/10/10).
-- **energy:** 22 Cyprus and 8 Greece.
-- **green:** 22 Italy and 8 Greece.
+## Scheduling latency (150 pods per profile)
 
-The custom profiles fill the two preferred workers (11 one-CPU Pods each) and then spill to the next-best region.
-
-## End-to-end results (measured, 150 scheduled Pods per profile)
-
-p50 and p95 are approximate: they are linearly interpolated inside the
-histogram buckets, whose bounds are coarse (exponential).
+p50/p95 are interpolated inside coarse exponential buckets, so they're rough.
 
 | Profile | Attempts | Attempt mean | Attempt p50 | Attempt p95 | Score-phase mean | Score-phase p95 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -37,7 +44,7 @@ histogram buckets, whose bounds are coarse (exponential).
 | `energy-scheduler` | 150 | 33.7 ms | ~18.5 ms | ~116 ms | 0.117 ms | ~0.20 ms |
 | `green-scheduler` | 150 | 27.5 ms | ~21.8 ms | ~63 ms | 0.100 ms | ~0.20 ms |
 
-Per-round attempt means (ms) show the noise:
+Per-round attempt means (ms):
 
 | Profile | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 |
 |---|---:|---:|---:|---:|---:|
@@ -45,21 +52,20 @@ Per-round attempt means (ms) show the noise:
 | energy | 26.3 | 32.0 | 23.1 | 63.5 | 23.5 |
 | green | 21.2 | 35.0 | 25.4 | 25.7 | 30.4 |
 
-Score-phase mean per round (ms): baseline 0.135–0.194, energy 0.104–0.148, green 0.088–0.113.
+Score-phase mean per round (ms): baseline 0.135-0.194, energy 0.104-0.148,
+green 0.088-0.113.
 
-`scheduler_plugin_execution_duration_seconds` for GreenScore Score is sampled
-(about 10% of cycles) and has no profile label. It recorded 133 samples with a
-mean of 2.6 µs. All 133 fell in the lowest bucket (≤ 10 µs), so a percentile
-cannot be resolved below 10 µs.
+The GreenScore entry in `scheduler_plugin_execution_duration_seconds` is
+sampled (~10% of cycles) and has no profile label: 133 samples, mean 2.6 µs,
+all in the lowest bucket (<= 10 µs).
 
-`scheduling_attempt_duration_seconds` covers the scheduling algorithm **and the
-binding call** to the kind API server. 30 Pods arrive at once, so binding and
-API-server queueing dominate it.
+Note that `scheduling_attempt_duration_seconds` includes the bind call to the
+API server. With 30 pods arriving at once, binding and API queueing dominate.
 
-## Go micro-benchmark (measured, `analysis/overhead-bench.txt`)
+## Go micro-benchmark
 
-`go test -run '^$' -bench . -benchmem -count 5 ./internal/model/`, on the same
-host and Go 1.27.3. Values are medians of 5 runs; there were 0 allocations in every case.
+`go test -run '^$' -bench . -benchmem -count 5 ./internal/model/`, same host,
+Go 1.27.3. Medians of 5 runs, 0 allocations. Raw output in `overhead-bench.txt`.
 
 | Benchmark | Median |
 |---|---:|
@@ -69,34 +75,26 @@ host and Go 1.27.3. Values are medians of 5 runs; there were 0 allocations in ev
 | Score phase over 6 nodes (carbon) | 871 ns |
 | Score phase over 100 nodes (carbon) | 15.2 µs |
 
-`Score` recomputes the min and max cost over the 3 configured regions on every
-call, so cost grows linearly with node count: about 150 ns per node.
+`Score` recomputes min/max cost over the 3 regions every call, so it's about
+150 ns per node, linear in node count.
 
-## Interpretation
+## Takeaways
 
-- **Marginal cost of GreenScore itself is microseconds or less.** In isolation
-  it costs about 0.14 µs per node (micro-benchmark), or about 2.6 µs per call
-  inside the scheduler (sampled metric, including framework wrapping). For the
-  6 nodes here that is under 0.02 ms per Pod, against attempt latencies of
-  tens of milliseconds.
-- **Green minus baseline is negative here, and that is not a "speed-up" claim.**
-  Mean attempt latency was 27.5 ms (green) vs 45.2 ms (baseline), and p95 was
-  about 63 vs 164 ms. But per-round means overlap heavily (21–35 ms vs 27–59 ms)
-  and binding dominates the metric. With 150 attempts per profile on a shared
-  laptop, the end-to-end difference is not resolved and should be read as noise.
-- **The Score phase was consistently cheaper with GreenScore.** It averaged
-  0.100 ms (green) and 0.117 ms (energy) vs 0.158 ms (baseline), and was lower
-  in every round. This is expected: the custom profiles replace the default
-  Score plugins with one arithmetic plugin. So this control compares "GreenScore
-  only" with "the default Score set", not "default set plus GreenScore". The
-  GreenScore-only cost is what the micro-benchmark isolates.
-- **Not compared:** the in-cluster `default-scheduler` (a different binary and
-  process, inside the control-plane container) was not scraped, so it is not
-  compared here.
+- GreenScore itself is cheap: ~0.14 µs per node in isolation, ~2.6 µs per call
+  inside the scheduler. For 6 nodes that's under 0.02 ms per pod against
+  attempt latencies in the tens of ms.
+- Green being faster than baseline here is noise, not a speed-up. Per-round
+  means overlap a lot (21-35 ms vs 27-59 ms), binding dominates the metric, and
+  it's 150 attempts on a shared laptop.
+- The Score phase was cheaper with GreenScore in every round (0.100 / 0.117 vs
+  0.158 ms), because the custom profiles replace the whole default score set
+  with one arithmetic plugin. So this compares "GreenScore only" with "default
+  score plugins", not "defaults plus GreenScore". The micro-benchmark is what
+  isolates GreenScore's own cost.
+- The in-cluster `default-scheduler` is a different process inside the control
+  plane container and wasn't scraped, so it's not part of this comparison.
 
 ## Sessions
-
-The 30-Job sessions are in `results/`.
 
 | Round | Profile | Session |
 |---|---|---|
