@@ -42,8 +42,6 @@ def manifest(namespace, index, args, regions=None, cpu=1):
                                                              'limits': {'cpu': str(cpu), 'memory': '128Mi'}},
                                                'volumeMounts': [{'name': 'code', 'mountPath': '/bench', 'readOnly': True}]}],
                                            'volumes': [{'name': 'code', 'configMap': {'name': 'benchmark-code'}}]}}}}
-
-
     if regions is not None:
         container = job['spec']['template']['spec']['containers'][0]
         container['command'] += ['--input-region', args.input_region]
