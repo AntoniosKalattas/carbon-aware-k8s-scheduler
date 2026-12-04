@@ -1,25 +1,10 @@
 #!/usr/bin/env bash
-# Run one carbon-replay timestamp: restart the custom scheduler with a trace
-# snapshot, run one discarded warm-up batch, then rotated rounds of
-# default-scheduler / energy-scheduler / green-scheduler.
-#
-#   Experiment D (analysis/replay-results.md):
-#     for t in 0000:00 0100:01 0200:02; do
-#       bash green-scheduler/scripts/run_replay.sh d --at 2026-11-11T${t#*:}:00:00Z --tag t${t%:*}
-#     done
-#   Experiment E (analysis/real-replay-results.md):
-#     for h in 00 04 08 12 16 20; do
-#       bash green-scheduler/scripts/run_replay.sh e --at 2024-10-16T$h:00:00Z --tag e$h
-#     done
-#
-# Mode d: demo-trace.csv, synthetic power, 3 rounds (D,E,C / E,C,D / C,D,E), --timeout 120,
-#         metrics scraped before/after each batch (for metrics_deltas.py).
-# Mode e: electricitymaps-2024-10-16.csv, --power-profile documented, 2 rounds,
-#         --timeout 180; order (D,E,C),(E,C,D) at 00/08/16 and (C,D,E),(D,E,C) at 04/12/20.
-# Before each batch the snapshot's replay_at (and in mode e the trace file and
-# power profile) and the scheduler PID are checked. Any failed batch exits non-zero.
-# Outputs go to WORK (default green-scheduler/.work, override with WORK_DIR):
-#   replay-<tag>.tsv  rows: tag, timestamp, round, policy, session
+# One replay timestamp: restart the custom scheduler on a trace snapshot, run a
+# discarded warm-up, then rotated rounds of default/energy/green.
+#   d: demo-trace.csv, synthetic power, 3 rounds, --timeout 120, scrapes metrics
+#   e: electricitymaps-2024-10-16.csv, documented power, 2 rounds, --timeout 180
+# Stops on the first failed batch. Writes $WORK_DIR/replay-<tag>.tsv
+# (tag, timestamp, round, policy, session). Loops for D and E are in the README.
 set -euo pipefail
 MODE="${1:?mode d or e}"; shift
 TS=""; TAG=""

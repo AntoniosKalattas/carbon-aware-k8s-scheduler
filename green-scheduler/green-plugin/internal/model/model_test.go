@@ -37,6 +37,7 @@ func TestEqualAndZeroCarbon(t *testing.T) {
 		t.Fatal("equal costs")
 	}
 }
+
 var sink int64
 
 // BenchmarkScore measures one Score call (one node) under each mode.

@@ -1,13 +1,13 @@
-# Carbon intensity trace replay
+# Carbon trace replay
 
-Replay selects an immutable snapshot from a CSV at an explicit timestamp before
-starting the scheduler. This makes each workload batch repeatable independently
-of the wall clock. To evaluate another timestamp, stop the custom scheduler,
-start it with the new timestamp, and submit the same workload again.
+Before the scheduler starts, `configure.py` picks a fixed carbon snapshot from a
+CSV at a timestamp you give it, so a batch doesn't depend on the wall clock. To
+test another timestamp, restart the scheduler with the new `--at` and rerun the
+same workload.
 
 ## Trace format
 
-The UTF-8 CSV requires these columns:
+UTF-8 CSV with these columns (extra columns are ignored):
 
 ```csv
 timestamp,region,carbon_gco2_per_kwh,source
@@ -16,82 +16,63 @@ timestamp,region,carbon_gco2_per_kwh,source
 2026-11-11T00:00:00Z,italy,100,synthetic-demo
 ```
 
-- `timestamp` uses ISO 8601 with `Z` or an explicit UTC offset.
-- `region` is `cyprus`, `greece`, or `italy`.
-- `carbon_gco2_per_kwh` is a finite nonnegative number in gCO2e/kWh.
-- `source` identifies the measurement dataset, provider, or synthetic generator.
+- `timestamp`: ISO 8601 with `Z` or a UTC offset
+- `region`: `cyprus`, `greece` or `italy`
+- `carbon_gco2_per_kwh`: finite, >= 0
+- `source`: where the number came from
 
-Rows can be unsorted. Duplicate region/timestamp pairs, invalid values, missing
-columns, empty traces, and unsupported regions cause configuration generation
-to fail. Timestamp comparisons normalize to UTC. Additional columns are allowed.
+Rows can be in any order. Duplicate region/timestamp pairs, bad values, missing
+columns, empty files and unknown regions make the config step fail.
 
-`demo-trace.csv` contains invented inputs, labeled `synthetic-demo`. It provides
-three controlled conditions for checking that a changing carbon signal changes
-placement while the energy profiles stay fixed.
+`demo-trace.csv` is made up (`synthetic-demo`). It has three timestamps chosen
+so the carbon-preferred region changes while power stays at 40/60/80 W:
 
-| Trace time on November 11, 2026 UTC | Cyprus | Greece | Italy | Preferred carbon region |
+| Nov 11, 2026 UTC | Cyprus | Greece | Italy | Carbon policy picks |
 |---|---:|---:|---:|---|
 | 00:00 | 700 | 350 | 100 | Italy |
 | 01:00 | 50 | 400 | 600 | Cyprus |
 | 02:00 | 600 | 50 | 800 | Greece |
 
-The values have units gCO2e/kWh. Preferred regions also account for the existing
-40/60/80 W power assumptions. The energy-only profile continues to prefer Cyprus.
-Resource feasibility filters can change the final placement.
+Energy-only always picks Cyprus. Resource limits can still change placement.
 
-## Recorded data: Electricity Maps 2024 (experiment E)
+## Recorded data (experiment E)
 
-`real/` is git-ignored, so the raw exports are not committed. Download them from
-the Electricity Maps portal to regenerate a trace. The derived
-`electricitymaps-2024-10-16.csv` is kept. Locally, `real/` holds three hourly
-Electricity Maps exports for 2024, one per zone:
-`CY` (Cyprus), `GR` (Greece), and `IT` (Italy, the national series, not
-sub-zones). The file names show the export date (2026-02-10). Each file has
-8,784 hourly rows (2024 is a leap year) with no blank values. Rows flagged
-`Data estimated` are 35 for CY, 16 for GR, and 26 for IT.
+Raw Electricity Maps exports go in `real/`, which is git-ignored; download them
+from the Electricity Maps portal if you want to regenerate. We used the 2024
+hourly files for `CY`, `GR` and `IT` (national series), exported 2026-02-10.
+Each has 8,784 rows, none blank. Rows flagged `Data estimated`: CY 35, GR 16,
+IT 26.
 
-`make_trace.py` converts them to the trace schema above. It uses the
-**life-cycle** column `Carbon intensity gCO₂eq/kWh (Life cycle)`; `--column direct`
-selects the direct-emissions column instead. Timestamps are taken from
-`Datetime (UTC)` and written with `Z`. Each row's `source` names Electricity Maps,
-the year, the zone, and the column.
+`make_trace.py` converts them to the format above using the life-cycle column
+(`Carbon intensity gCO₂eq/kWh (Life cycle)`; `--column direct` for direct
+emissions). Timestamps come from `Datetime (UTC)`.
 
 ```bash
-python3 carbon/make_trace.py            # chooses a day, writes electricitymaps-2024-<MM-DD>.csv
+python3 carbon/make_trace.py                  # picks a day
 python3 carbon/make_trace.py --day 2024-10-16
 ```
 
-The script only considers days where all 24 hours are present for all three
-zones, no hour is flagged as estimated, and the lowest-carbon region changes at
-least twice. Among those, it ranks days by how much the carbon policy's choice
-varies at 00/04/08/12/16/20 UTC under the documented power profile, preferring
-large margins over the runner-up. It chose **2024-10-16** from 252 qualifying
-days. On that day the lowest-LCA region changes 3 times (Italy and Greece
-alternate; Cyprus is never the lowest). The expected carbon-policy choice is
-Italy, Italy, Greece, Cyprus, Italy, Italy, with the smallest margin 7.3% at 08:00.
-That trace is `electricitymaps-2024-10-16.csv`.
+Without `--day` it only considers days with all 24 hours for all three zones,
+no estimated hours, and at least two changes in the lowest-carbon region. It
+then ranks them by how much the carbon policy's pick (documented power) moves
+around at 00/04/08/12/16/20 UTC, preferring big margins. It picked 2024-10-16
+out of 252 days. That day the lowest-intensity region flips between Italy and
+Greece 3 times (Cyprus is never lowest), and the expected carbon picks are
+Italy, Italy, Greece, Cyprus, Italy, Italy, closest margin 7.3% at 08:00.
+The result is `electricitymaps-2024-10-16.csv`.
 
-### Sources and attribution
+### Attribution
 
-Carbon intensity data: Electricity Maps, Data Portal, hourly historical data for
-Cyprus (CY), Greece (GR), and Italy (IT), 2024, life-cycle carbon intensity,
-downloaded as the 2026-02-10 snapshot exports in `real/`.
+Carbon intensity data: Electricity Maps Data Portal, hourly historical data for
+CY, GR and IT, 2024, life-cycle intensity.
 https://www.electricitymaps.com/data-portal (methodology:
 https://www.electricitymaps.com/data/methodology).
 
-**Verify before submission:** the data portal page returned HTTP 403 to automated
-fetching, so its own "how to cite" text and license terms could not be read for
-this README. Secondary sources state that Electricity Maps historical data is
-published under the **Open Database License (ODbL)**
-(https://opendatacommons.org/licenses/odbl/summary/), which requires
-attribution and share-alike for derived databases. These sources are a BibTeX
-entry with `copyright={Open Database License (ODbL)}` at
-https://www.earth.org.uk/db.bibliography/single/EMdata.bib, and the Green Web
-Foundation's CO2.js data page,
+License is ODbL according to
+https://www.earth.org.uk/db.bibliography/single/EMdata.bib and
 https://developers.thegreenwebfoundation.org/co2js/data/electricity-maps/.
-Copy the exact citation and license wording from the portal or the download
-before redistributing `real/` or the derived trace. The BibTeX form used by the
-secondary source is:
+TODO: copy the exact citation/license text from the portal before
+redistributing the data or the derived trace.
 
 ```bibtex
 @dataset{EMdata,
@@ -104,42 +85,36 @@ secondary source is:
 
 ## Selection and fallback
 
-For each region, select the latest reading at or before `--at`. Future readings
-are excluded. A reading is usable when its age is at most `--max-age-minutes`
-(default 60). Exactly 60 minutes old remains valid at the default limit.
+For each region we take the latest reading at or before `--at`. It's used if
+it's at most `--max-age-minutes` old (default 60, inclusive).
 
-If a region has no past reading, or its latest past reading is stale, use the
-existing synthetic fixed carbon value for that region. The provenance records
-`fallback_missing` or `fallback_stale`, the effective value, and the previous
-reading's age and source when available. Fixed values are Cyprus 700, Greece
-350, and Italy 100 gCO2e/kWh. This fallback is an explicit modeling assumption.
-An unreadable or malformed trace stops startup so data errors are visible.
+If a region has no past reading or it's too old, it falls back to the fixed
+values (Cyprus 700, Greece 350, Italy 100) and the provenance says
+`fallback_missing` or `fallback_stale`, with the old reading's age and source
+when there is one. A broken trace file stops startup.
 
-Power and the predicted runtime remain 40/60/80 W and 10.5 s. Each selected
-snapshot is cached in the scheduler configuration for that launch. Score calls
-use the existing in-memory Go model. Updates occur between replay conditions
-through a scheduler restart.
+Runtime is always 10.5 s. Power is 40/60/80 W unless `--power-profile
+documented` is passed. The snapshot is baked into the scheduler config for
+that launch.
 
-## Run a replay on the six-worker cluster
+## Running a replay
 
-First verify `green-six` is running. In a terminal at `green-scheduler/`, enable
-all six workers and select the context:
+From `green-scheduler/`, make all six workers eligible:
 
 ```bash
 kubectl config use-context kind-green-six
 kubectl --context kind-green-six label nodes -l region benchmark=true --overwrite
 ```
 
-In the scheduler terminal, stop any running custom scheduler with Ctrl+C. From
-`green-scheduler/green-plugin/`, launch a snapshot:
+Stop any running custom scheduler, then from `green-plugin/`:
 
 ```bash
 bash scripts/start.sh kind-green-six \
   --trace ../carbon/demo-trace.csv --at 2026-11-11T01:00:00Z
 ```
 
-At startup, the command prints effective carbon values and their selection
-status. Leave this terminal open. In a second terminal at `green-scheduler/`:
+It prints the carbon values it picked. In another terminal from
+`green-scheduler/`:
 
 ```bash
 python3 scripts/run_baseline.py --context kind-green-six \
@@ -148,51 +123,38 @@ python3 scripts/run_baseline.py --context kind-green-six \
   --carbon-snapshot green-plugin/.runtime/carbon-inputs.json
 ```
 
-With sufficient available CPU, expect three Jobs on each Cyprus worker at 01:00.
-Repeat at 00:00 and 02:00 by restarting the scheduler with that `--at` value.
-The expected preferred regions are Italy and Greece, respectively.
+At 01:00 you'd expect three Jobs on each Cyprus worker if there's CPU free.
+Restart with 00:00 and 02:00 for Italy and Greece.
 
-These three replay conditions ran on the cluster on November 21, 2026, using
-`--cpu 1` instead of `--cpu 3` so capacity did not limit placement. In all 9
-carbon-policy batches, all Jobs landed in the expected region: Italy at 00:00,
-Cyprus at 01:00, Greece at 02:00. The energy policy placed every Job in Cyprus.
-Default placed two Jobs per region. The `--cpu 3` variant above has not been run
-with the trace. See [the replay results](../analysis/replay-results.md).
+Our Nov 21 runs used `--cpu 1` instead so capacity wasn't a factor. All 9
+carbon batches landed in the expected region, energy always went to Cyprus, and
+default put two per region. The `--cpu 3` variant hasn't been run with a trace.
+See [replay-results.md](../analysis/replay-results.md).
 
-For policy comparisons, run the same trace timestamp and workload through
-`default-scheduler`, `energy-scheduler`, and `green-scheduler`. Alternate order
-across repeated batches. Apply identical snapshot provenance to all three, so
-the modeled carbon comparison uses the same inputs even for default placement.
+When comparing policies, run all three at the same timestamp, rotate the order,
+and pass the same snapshot to all of them so even default's modeled emissions
+use the same numbers.
 
-## Preserve input provenance
+## Provenance
 
-`configure.py` generates two files in the private `.runtime/` directory:
+`configure.py` writes two files to `.runtime/`:
 
-- `scheduler.json` contains the scheduler profiles and kubeconfig path.
-- `carbon-inputs.json` contains the replay timestamp, trace SHA-256 checksum,
-  power assumptions, effective carbon values, sources, selected sample timestamps,
-  ages, fallback statuses, and predicted runtime.
+- `scheduler.json`: scheduler profiles and kubeconfig path
+- `carbon-inputs.json`: replay time, trace SHA-256, power, effective carbon
+  values, sources, sample times, ages, fallback status, predicted runtime
 
-`--carbon-snapshot` copies only `carbon-inputs.json` into the experiment's results
-folder. Use the snapshot from the current scheduler launch and leave its
-configuration unchanged during the batch. The runner archives the supplied file,
-and the operator is responsible for matching it to the active scheduler.
-This provenance file contains model inputs that can be shared with results.
-Keep kubeconfig and the rest of `.runtime/` private.
+`--carbon-snapshot` copies only `carbon-inputs.json` into the results folder.
+It's on you to pass the one that matches the running scheduler. That file is
+fine to share; the rest of `.runtime/` (kubeconfig) isn't.
 
-For external recorded traces, document the provider and units, map provider
-regions explicitly, and retain the source dataset alongside the experiment or
-record a durable source reference. Replace the demo source labels with the
-actual source. Querying the replay time does not measure live regional carbon.
+If you add another recorded trace, note the provider and units, map its zones
+to regions explicitly, and keep the source data or a stable link to it.
 
-## Check without a cluster
-
-From the repository root:
+## Tests
 
 ```bash
 python3 -m unittest discover -s green-scheduler/tests -v
 ```
 
-Tests cover static compatibility, changing preferred regions, unsorted and
-future readings, timezone offsets, stale/missing fallback, invalid data, and
-archiving the selected snapshot with an experiment.
+These cover snapshot selection, unsorted and future readings, timezone offsets,
+stale/missing fallback, bad input, and archiving the snapshot.

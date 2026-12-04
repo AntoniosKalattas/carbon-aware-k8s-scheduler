@@ -6,10 +6,10 @@ Usage:
   python3 scripts/build_replay_index.py d .work/replay-t0000.tsv .work/replay-t0100.tsv .work/replay-t0200.tsv
   python3 scripts/build_replay_index.py e .work/replay-e{00,04,08,12,16,20}.tsv
 """
+import argparse
 import csv
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 GS = Path(__file__).resolve().parents[1]
@@ -36,7 +36,6 @@ def conditions(tsvs):
 
 
 def main():
-    import argparse
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('mode', choices=('d', 'e'))
     p.add_argument('tsvs', nargs='+')

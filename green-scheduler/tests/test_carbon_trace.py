@@ -1,4 +1,3 @@
-"""Exercise trace selection, fallback, and the scheduler configuration boundary."""
 import importlib.util
 import json
 from pathlib import Path

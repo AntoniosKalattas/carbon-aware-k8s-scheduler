@@ -16,7 +16,7 @@ fi
 mkdir -p .runtime
 chmod 700 .runtime
 umask 077
-# Contains local cluster credentials. Keep private and never commit.
+# has cluster credentials, don't commit
 kubectl config view --minify --flatten --raw > .runtime/kubeconfig
 python3 scripts/configure.py "$@"
 exec ./bin/green-scheduler --config .runtime/scheduler.json \
